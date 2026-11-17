@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "Atelier AI",
+    "slug": "atelier-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "atelierai",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.verybook.atelierai",
+      "usesAppleSignIn": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0A12",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.verybook.atelierai"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0B0A12"
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-image",
+      "expo-apple-authentication",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Atelier AI usa le tue foto per modificarle con l'intelligenza artificiale.",
+          "cameraPermission": "Atelier AI usa la fotocamera per scattare foto da modificare."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Atelier AI salva le tue opere nella libreria foto.",
+          "savePhotosPermission": "Atelier AI salva le tue opere nella libreria foto."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "googleAuth": {
+        "iosClientId": "",
+        "androidClientId": "",
+        "webClientId": ""
+      }
+    }
+  }
+}
