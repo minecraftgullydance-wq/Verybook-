@@ -116,6 +116,7 @@ function initShop() {
   let t; $('#cerca').addEventListener('input', (e) => { st.q = e.target.value.trim().toLowerCase(); clearTimeout(t); t = setTimeout(upd, 160); });
   $('#ord').addEventListener('change', (e) => { st.o = e.target.value; upd(); });
   $('#solo').addEventListener('change', (e) => { st.solo = e.target.checked; upd(); });
+  $('#fascia').addEventListener('change', (e) => { st.max = +e.target.value; upd(); });
 }
 function initFav() { $('#lista-fav').innerHTML = grid(ctx.favs.map(prod).filter(Boolean)); }
 

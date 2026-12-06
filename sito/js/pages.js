@@ -17,7 +17,7 @@ export const card = (p, i = 0) => {
   const c = cas(p.c);
   return `<li class="reperto" style="--r:${(i % 2 ? 1 : -1) * (0.4 + (i % 3) * 0.3)}deg">
     <a href="/reperto/${p.id}" class="reperto-in" data-cursor="apri" data-morph="${p.id}">
-      <span class="fronte"><span class="art" data-art="${p.id}">${figura(p, c, '33')}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}</span>
+      <span class="fronte"><span class="art" data-art="${p.id}">${figura(p, c, '33')}</span><span class="marca mono">${esc(p.marchio)}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}${p.varianti.length > 1 ? ` <i class="nvar">· ${p.varianti.length} varianti</i>` : ''}</span>
         ${p.novita ? '<span class="bollo">novità</span>' : ''}${p.disp !== 'disponibile' ? `<span class="bollo b2">${esc(p.disp)}</span>` : ''}</span>
       <span class="retro cartellino"><b>Perché è qui</b><br>${esc(p.perche)}</span>
     </a>
@@ -34,9 +34,9 @@ const SHOPVIEWS = {
   'fuori-traccia': { tag: 'fuori-traccia', titolo: 'Fuori traccia', sub: 'Insoliti, novità, strade laterali. Qui la logica è in ferie.' },
   'fatto-qui': { tag: 'fatto-qui', titolo: 'Fatto qui', sub: 'Stampe, cartoline e oggetti nostri. Disegnati, sbagliati, rifatti.' },
 };
-export const filtra = ({ c = '', tag = '', q = '', o = '', solo = false }) => {
-  const l = PRODOTTI.filter((p) => (!c || p.c === c) && (!tag || p.tag.includes(tag)) && (!solo || p.disp !== 'su ordinazione') &&
-    (!q || (p.nome + p.marchio + p.perche).toLowerCase().includes(q)));
+export const filtra = ({ c = '', tag = '', q = '', o = '', solo = false, max = 0 }) => {
+  const l = PRODOTTI.filter((p) => (!c || p.c === c) && (!tag || p.tag.includes(tag)) && (!solo || p.disp !== 'su ordinazione') && (!max || p.prezzo <= max) &&
+    (!q || (p.nome + p.marchio + p.perche + p.varianti.join(' ')).toLowerCase().includes(q)));
   if (o === 'p+') l.sort((a, b) => a.prezzo - b.prezzo); if (o === 'p-') l.sort((a, b) => b.prezzo - a.prezzo); if (o === 'n') l.sort((a, b) => b.novita - a.novita);
   return l;
 };
@@ -120,6 +120,7 @@ function shop({ c = '', view }) {
       <label class="sr-only" for="cerca">Cerca</label><input id="cerca" type="search" placeholder="Cerca un reperto…">
       <label class="sr-only" for="ord">Ordina</label>
       <select id="ord"><option value="">Come capita</option><option value="p+">Prezzo ↑</option><option value="p-">Prezzo ↓</option><option value="n">Novità prima</option></select>
+      <label class="sr-only" for="fascia">Prezzo</label><select id="fascia"><option value="">Ogni prezzo</option><option value="10">Pensierini fino a 10 €</option><option value="20">Fino a 20 €</option><option value="40">Fino a 40 €</option></select>
       <label class="chk"><input type="checkbox" id="solo"> solo disponibili subito</label>
     </div>
     <div id="lista" aria-live="polite">${lista(filtra({ c, tag: v?.tag }))}</div>${placeholder}`) };
@@ -139,7 +140,7 @@ function reperto(id) {
         ? `<img class="foto-img" data-foto src="${IMG}${p.foto[0]}" alt="${esc(p.nome)}" width="1000" height="920" decoding="async">${p.foto.length > 1 ? `<div class="miniature" role="group" aria-label="Altre foto">${p.foto.map((f, i) => `<button data-thumb="${IMG}${f}" aria-pressed="${!i}" aria-label="Foto ${i + 1}"><img src="${IMG}${f}" alt="" loading="lazy" width="64" height="64"></button>`).join('')}</div>` : ''}`
         : `<span class="art" data-foto>${art(c.glifo, c.colore + '44')}</span><p class="didascalia mono">Illustrazione provvisoria · le foto del prodotto arriveranno a breve</p>`}</div>
       <div class="scheda-testo">
-        <p class="mono" data-in>${esc(p.marchio)}</p><h1 class="h2" data-split>${esc(p.nome)}</h1>
+        <p class="mono marca-g" data-in>${esc(p.marchio)}${p.origine ? ` <span>· ${esc(p.origine)}</span>` : ''}</p><h1 class="h2" data-split>${esc(p.nome)}</h1>
         <p class="prezzo-g" data-in>${eur(p.prezzo)} <span class="disp d-${p.disp.replace(/\s/g, '')}">${esc(p.disp)}</span></p>
         ${p.varianti.length ? `<fieldset class="varianti" data-in><legend class="mono">Variante</legend>${p.varianti.map((v, i) => `<label><input type="radio" name="v" value="${esc(v)}" ${i ? '' : 'checked'}><span>${esc(v)}</span></label>`).join('')}</fieldset>` : ''}
         <div class="azioni" data-in><button class="btn btn-corallo" data-magnet data-add="${p.id}">Metti nella borsa</button>
@@ -163,7 +164,7 @@ export function distraimi(skip) {
   return { title: 'Distraimi', desc: 'Un oggetto a caso, una frase. Ogni clic una digressione.', html: `<section class="blocco distr"><div class="wrap centro">
     <p class="mono">Distrazione n. ${Math.floor(Math.random() * 900 + 100)}</p>
     <h1 class="h2" data-split>${frase}</h1>
-    <div class="slot" data-slot="${p.id}"><a class="reperto-grande" href="/reperto/${p.id}" style="--col:${c.colore}" data-morph="${p.id}"><span class="art" data-art="${p.id}">${art(c.glifo, c.colore + '44')}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}</span></a></div>
+    <div class="slot" data-slot="${p.id}"><a class="reperto-grande" href="/reperto/${p.id}" style="--col:${c.colore}" data-morph="${p.id}"><span class="art" data-art="${p.id}">${art(c.glifo, c.colore + '44')}</span><span class="marca mono">${esc(p.marchio)}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}${p.varianti.length > 1 ? ` <i class="nvar">· ${p.varianti.length} varianti</i>` : ''}</span></a></div>
     <p class="perche">${esc(p.perche)}</p>
     <div class="azioni c"><a class="btn btn-blu" data-magnet href="/distraimi" data-again="${p.id}">Ancora una</a><a class="btn btn-linea" href="/reperto/${p.id}">Guardalo da vicino</a></div>
   </div></section>` };

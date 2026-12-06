@@ -61,3 +61,11 @@ Prezzi d'acquisto letti dal carrello Faire (IVA esclusa). Prezzo di vendita **IV
 | Sonata | Spilla uccello di perline – nero | 5,50 € | 2 | **17,90 €** | 9,17 € | 63% |  |
 
 **Totale acquisto:** 997,51 € · **Incasso netto IVA se vendi tutto:** 2081,64 € · **Guadagno lordo:** 1084,13 € (52%)
+
+## Fonti delle informazioni d'origine usate nelle schede
+- Les Choses Simples, candele versate a mano in Provenza con cera di soia: [saison.com.au](https://saison.com.au/products/les-choses-simples-reverie-du-soir-candle), [bonnesoeursstore.com](https://bonnesoeursstore.com/en/products/bougie-n-2-matin-de-printemps-les-choses-simples)
+- Azur Natural Bodycare, atelier a Groningen; Mighty Mint vegana, eucalipto e menta piperita, colore da Indigofera tinctoria: [laudeen.com](https://laudeen.com/products/mighty-mint-body-bar-natural-soap)
+- Bon Babef, candele 100% soia europea, stoppino in cotone, medium 60 g ~12 h: [Faire](https://www.faire.com/en-gb/product/p_vv742pj4su)
+- Sonata, azienda di bigiotteria fondata a Madrid nel 2000: profilo brand su Faire
+- Something Different, collezione Vintage Tarot (La Luna alla vaniglia): [Faire](https://www.faire.com/product/p_wkw89bazzj)
+- Diritto d'uso delle foto dei brand sul sito del negozio (sublicenza Faire, solo per prodotti acquistati su Faire): [Faire Brand Terms](https://www.faire.com/support/articles/18525420655003)
