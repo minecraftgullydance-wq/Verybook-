@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LA TESTA ALTROVE — Fase 1 · Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bordeaux:#5E1A27; --bordeaux-2:#7A2433; --oliva:#5C5F2E; --rosa:#D4A3A0;
+  --senape:#D9A62E; --crema:#F3EAD7; --burro:#F7E7B0; --inchiostro:#1E1416;
+  --blu:#2B3FD6; /* accento sorprendente: blu Klein-ish */ --corallo:#E8573C;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{overflow-x:hidden;background:var(--crema);color:var(--inchiostro);font:17px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:600;line-height:1.02;font-variation-settings:"SOFT" 60,"WONK" 1}
+h2{font-size:clamp(2.2rem,5vw,4rem);margin-bottom:.4em}
+h3{font-size:1.5rem;margin:.2em 0 .3em}
+.mono{font-family:"Courier Prime",monospace;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+section{padding:clamp(3rem,8vw,7rem) clamp(1.2rem,6vw,6rem);position:relative}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:1.25rem;max-width:62ch}
+p+p{margin-top:.8em}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:.15em .8em;margin:.2em .3em .2em 0}
+/* HERO */
+.hero{background:var(--bordeaux);color:var(--crema);min-height:100vh;display:grid;place-items:center;overflow:hidden;text-align:center}
+.hero h1{font-size:clamp(3.4rem,13vw,12rem);font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-style:italic;font-weight:300;color:var(--senape);display:inline-block;transform:rotate(-4deg) translateY(.08em)}
+.hero .sub{font-family:Fraunces,serif;font-style:italic;font-size:clamp(1.2rem,2.4vw,1.8rem);margin-top:1rem;color:var(--rosa)}
+.orbit{position:absolute;inset:0;pointer-events:none}
+.orbit span{position:absolute;font-size:clamp(1.6rem,3vw,2.6rem);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(14px,-22px) rotate(12deg)}}
+.filo{position:absolute;left:0;bottom:0;width:100%;height:120px}
+/* GRIDS */
+.grid{display:grid;gap:1.4rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:#fff8;border:1.5px solid var(--inchiostro);padding:1.4rem;border-radius:4px;position:relative}
+.card.tilt:nth-child(odd){transform:rotate(-.6deg)}.card.tilt:nth-child(even){transform:rotate(.5deg)}
+.cartellino{background:var(--burro);border:1px solid var(--inchiostro);padding:1rem 1.2rem;font-family:"Courier Prime",monospace;font-size:.9rem;box-shadow:4px 4px 0 var(--inchiostro)}
+/* PALETTE */
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0}
+.sw{aspect-ratio:3/4;padding:1rem;display:flex;flex-direction:column;justify-content:flex-end;font-size:.85rem}
+.sw b{font-family:Fraunces,serif;font-size:1.2rem;font-weight:600}
+/* MOOD */
+.mood{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:120px;gap:10px}
+.m{border-radius:3px;overflow:hidden;position:relative;display:flex;align-items:flex-end;padding:.7rem;font-size:.8rem;color:var(--crema)}
+.m small{background:#0006;padding:.1em .4em}
+@media(max-width:700px){.mood{grid-template-columns:repeat(2,1fr)}.m{grid-column:span 1!important;grid-row:span 1!important}}
+/* TYPE */
+.type-row{border-top:1.5px solid var(--inchiostro);padding:1.4rem 0;display:grid;grid-template-columns:220px 1fr;gap:1rem;align-items:baseline}
+@media(max-width:700px){.type-row{grid-template-columns:1fr}}
+/* SITEMAP */
+.tree{font-family:"Courier Prime",monospace;font-size:.95rem;white-space:pre;overflow-x:auto;background:var(--inchiostro);color:var(--burro);padding:1.6rem;border-radius:4px;line-height:1.55}
+.dark{background:var(--inchiostro);color:var(--crema)}
+.olive{background:var(--oliva);color:var(--crema)}
+.olive .card,.dark .card{background:#ffffff10;border-color:var(--crema)}
+.num{font-family:Fraunces,serif;font-size:3.4rem;font-weight:800;color:var(--senape);line-height:1}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border-bottom:1px solid #0003;padding:.6rem .4rem;text-align:left;vertical-align:top}
+th{font-family:"Courier Prime",monospace;text-transform:uppercase;font-size:.8rem}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--crema);border-bottom:1.5px solid var(--inchiostro);display:flex;gap:1.2rem;overflow-x:auto;padding:.6rem 1.2rem;white-space:nowrap}
+nav.toc a{color:inherit;text-decoration:none}nav.toc a:hover,nav.toc a:focus-visible{color:var(--bordeaux);text-decoration:underline}
+.note{border-left:4px solid var(--corallo);padding:.4rem 0 .4rem 1rem;margin-top:1rem}
+</style>
+</head>
+<body>
+
+<header class="hero" aria-label="Copertina">
+  <div class="orbit" aria-hidden="true">
+    <span style="top:14%;left:12%">🕯️</span><span style="top:22%;right:14%;animation-delay:-3s">🫖</span>
+    <span style="bottom:24%;left:18%;animation-delay:-5s">✒️</span><span style="bottom:30%;right:20%;animation-delay:-2s">🐚</span>
+    <span style="top:46%;left:5%;animation-delay:-7s">🗝️</span><span style="top:10%;left:52%;animation-delay:-4s">🌿</span>
+  </div>
+  <div>
+    <p class="mono" style="color:var(--rosa)">Fase 1 · Analisi e concept · dicembre 2026</p>
+    <h1>La testa<br><em>altrove</em></h1>
+    <p class="sub">Oggetti per menti curiose. Non tutto ha un senso. Per fortuna.</p>
+  </div>
+  <svg class="filo" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C 200 10, 320 120, 520 60 S 820 0, 900 70 S 1100 110, 1200 40" fill="none" stroke="#D9A62E" stroke-width="2.5"/></svg>
+</header>
+
+<nav class="toc" aria-label="Indice">
+  <a href="#concept">01 Concept</a><a href="#mood">02 Moodboard</a><a href="#palette">03 Palette</a><a href="#type">04 Tipografia</a><a href="#foto">05 Fotografia</a><a href="#3d">06 3D</a><a href="#motion">07 Animazioni</a><a href="#ux">08 Esperienza</a><a href="#mappa">09 Struttura</a><a href="#mkt">10 Marketing</a><a href="#stack">11 Stack</a><a href="#next">12 Decisioni</a>
+</nav>
+
+<!-- 01 CONCEPT -->
+<section id="concept"><div class="wrap">
+  <p class="mono">01 · Concept generale</p>
+  <h2>La Testa è un <em>gabinetto di curiosità</em>.</h2>
+  <p class="lead">Idea centrale: <b>il negozio è dentro una testa</b>. Un busto in gesso di gusto francese ottocentesco, con la calotta sollevata come il coperchio di una scatola: dalla testa escono gli oggetti, sospesi in orbita, come pensieri che non stanno fermi. Entrare nel sito = entrare in quella testa. Le categorie sono <b>cassetti</b>, i prodotti sono <b>reperti</b> con il loro cartellino, e i percorsi alternativi sono <b>fili</b> che collegano cose che non c'entrano niente — finché non c'entrano.</p>
+  <div class="grid g3" style="margin-top:2.5rem">
+    <div class="card tilt"><p class="mono">Metafora 1</p><h3>La Testa</h3><p>Il busto 3D in homepage. Logo, eroe, mascotte silenziosa. Riconoscibile in un'icona, in un timbro, in una vetrina fisica.</p></div>
+    <div class="card tilt"><p class="mono">Metafora 2</p><h3>I Cassetti</h3><p>La navigazione per categorie diventa un mobile a cassetti (un <i>cabinet</i>). Si aprono, scivolano, mostrano il contenuto. Chiaro e familiare, ma con carattere.</p></div>
+    <div class="card tilt"><p class="mono">Metafora 3</p><h3>Il Filo</h3><p>Un filo bordeaux/senape attraversa le pagine e collega prodotti diversissimi: «Segui il filo. Se lo trovi.» È la navigazione per associazione, non per categoria.</p></div>
+  </div>
+  <div class="note"><b>Sul tema ADHD:</b> nessun riferimento diretto, clinico o di etichetta. Lo traduciamo in <i>comportamenti</i> del sito — salti, digressioni, connessioni impreviste, il pulsante «Distraimi» — che chiunque riconosce come propri. Il messaggio resta universale: <i>non siamo una cosa sola</i>.</div>
+</div></section>
+
+<!-- 02 MOODBOARD -->
+<section id="mood" class="dark"><div class="wrap">
+  <p class="mono" style="color:var(--senape)">02 · Moodboard (direzione, non asset definitivi)</p>
+  <h2>Wunderkammer, ma con le battute.</h2>
+  <div class="mood" style="margin-top:2rem">
+    <div class="m" style="grid-column:span 3;grid-row:span 2;background:radial-gradient(circle at 30% 35%,#F3EAD7 0 14%,transparent 15%),radial-gradient(circle at 70% 60%,#D9A62E 0 9%,transparent 10%),linear-gradient(135deg,#5E1A27,#2a0c12)"><small>Busto in gesso, luce laterale calda, fondo bordeaux vellutato</small></div>
+    <div class="m" style="grid-column:span 3;background:repeating-linear-gradient(90deg,#5C5F2E 0 60px,#4a4d24 60px 62px)"><small>Cassettiere da erborista, legno verde oliva</small></div>
+    <div class="m" style="grid-column:span 2;background:linear-gradient(#F7E7B0,#D4A3A0)"><small>Etichette da farmacia francese, carta burro</small></div>
+    <div class="m" style="grid-column:span 1;background:#2B3FD6"><small>Accento: blu</small></div>
+    <div class="m" style="grid-column:span 2;grid-row:span 2;background:conic-gradient(from 30deg,#D9A62E,#E8573C,#5E1A27,#5C5F2E,#D9A62E)"><small>Collage dada / tavole naturalistiche ritagliate</small></div>
+    <div class="m" style="grid-column:span 2;background:repeating-radial-gradient(circle at 50% 50%,#D4A3A0 0 6px,#F3EAD7 6px 12px)"><small>Carte decorate, marmorizzati, tessuti</small></div>
+    <div class="m" style="grid-column:span 2;background:linear-gradient(160deg,#1E1416 40%,#D9A62E)"><small>Natura morta notturna, una sola candela</small></div>
+    <div class="m" style="grid-column:span 2;background:#E8573C"><small>Cartellini da museo scritti a macchina</small></div>
+  </div>
+  <p style="margin-top:1.5rem;opacity:.8">Riferimenti di <i>clima</i> (non da copiare): cabinet de curiosités, tavole botaniche del '700, farmacie storiche parigine, collage dadaisti, vetrine dei droghieri italiani anni '50, il surrealismo domestico. Nella Fase 2 il moodboard diventa visivo con immagini generate/illustrate da noi, senza materiale di terzi.</p>
+</div></section>
+
+<!-- 03 PALETTE -->
+<section id="palette" style="padding-bottom:0"><div class="wrap">
+  <p class="mono">03 · Palette «Gabinetto»</p>
+  <h2>Cinque colori di casa, due ospiti maleducati.</h2>
+  <p class="lead">Base calda e museale; due accenti «fuori posto» (blu oltremare elettrico e corallo) usati solo per l'interazione: il pulsante «Distraimi», il carrello, il filo attivo. Così l'occhio impara che il colore inaspettato = azione.</p>
+</div>
+<div class="pal" style="margin-top:2.5rem" role="list">
+  <div class="sw" role="listitem" style="background:var(--bordeaux);color:var(--crema)"><b>Bordeaux Velluto</b>#5E1A27 · fondi, hero</div>
+  <div class="sw" role="listitem" style="background:var(--oliva);color:var(--crema)"><b>Oliva Erborista</b>#5C5F2E · sezioni, cassetti</div>
+  <div class="sw" role="listitem" style="background:var(--rosa)"><b>Rosa Cipria Antica</b>#D4A3A0 · dettagli, testi secondari su scuro</div>
+  <div class="sw" role="listitem" style="background:var(--senape)"><b>Senape Dijon</b>#D9A62E · il Filo, evidenze</div>
+  <div class="sw" role="listitem" style="background:var(--crema);border:1px solid #0002"><b>Crema Gesso</b>#F3EAD7 · fondo principale</div>
+  <div class="sw" role="listitem" style="background:var(--burro)"><b>Burro</b>#F7E7B0 · cartellini</div>
+  <div class="sw" role="listitem" style="background:var(--blu);color:#fff"><b>Blu Distrazione</b>#2B3FD6 · CTA interattive</div>
+  <div class="sw" role="listitem" style="background:var(--corallo)"><b>Corallo</b>#E8573C · carrello, promo</div>
+  <div class="sw" role="listitem" style="background:var(--inchiostro);color:var(--crema)"><b>Inchiostro</b>#1E1416 · testo</div>
+</div>
+<div class="wrap" style="padding:1.2rem 0 0"><p class="mono" style="opacity:.7">Contrasti verificati da rifinire in Fase 2: inchiostro su crema ≈ 15:1 · crema su bordeaux ≈ 11:1 · bianco su blu ≈ 7:1 (AA/AAA testo).</p></div>
+</section>
+
+<!-- 04 TYPE -->
+<section id="type"><div class="wrap">
+  <p class="mono">04 · Tipografia (tutti font OFL, uso commerciale libero)</p>
+  <h2>Un serif che fa le smorfie.</h2>
+  <div class="type-row"><div class="mono">Display · Fraunces<br>(asse «WONK» e «SOFT»)</div><div style="font-family:Fraunces;font-size:clamp(2.4rem,6vw,5rem);font-weight:700;font-variation-settings:'SOFT' 100,'WONK' 1;line-height:1">Non ti serve. <i style="font-weight:300;color:var(--bordeaux)">Ma lo vuoi.</i></div></div>
+  <div class="type-row"><div class="mono">Testo · Instrument Sans</div><div style="font-size:1.15rem;max-width:60ch">Leggibile, contemporaneo, con un pizzico di carattere grottesco. Per schede prodotto, filtri, checkout: dove serve chiarezza, non poesia.</div></div>
+  <div class="type-row"><div class="mono">Cartellini · Courier Prime</div><div class="cartellino" style="max-width:420px">REPERTO N. 0042<br>Categoria: cose che profumano<br>Perché è qui: «Perché sa di biblioteca chiusa d'estate.»</div></div>
+  <p style="margin-top:1rem"><b>Perché Fraunces:</b> è un «Old Style soft» con assi variabili. Animando l'asse WONK/SOFT al passaggio del mouse, le lettere del titolo «si distraggono» — un'animazione tipografica leggerissima (solo CSS, zero JS) e coerente col nome del brand. Font self-hosted nel sito finale (GDPR: niente Google Fonts remoto).</p>
+</div></section>
+
+<!-- 05 FOTO -->
+<section id="foto" class="olive"><div class="wrap">
+  <p class="mono" style="color:var(--burro)">05 · Direzione fotografica</p>
+  <h2>Ogni prodotto è un reperto.</h2>
+  <div class="grid g3" style="margin-top:2rem">
+    <div class="card"><h3>Lo still life</h3><p>Fondo a tinta piena della palette (mai bianco puro), luce laterale morbida da finestra, ombra lunga. Un prodotto + un «intruso» che non c'entra (un limone accanto a un profumo, una chiave accanto a un tè).</p></div>
+    <div class="card"><h3>Lo scontornato</h3><p>Ogni prodotto anche su PNG/WebP trasparente: serve per i «pensieri sospesi» 3D, i collage e il gift box builder. Da prevedere già in fase di shooting.</p></div>
+    <div class="card"><h3>Il dettaglio</h3><p>Macro su texture: cera, smalto ceramico, carta, foglie di tè. Usate come transizioni tra sezioni e su Pinterest.</p></div>
+  </div>
+  <p style="margin-top:1.5rem">Guida di shooting (luce, sfondi, 4 inquadrature fisse per prodotto) consegnata in Fase 3: così chiunque in negozio può fotografare i nuovi arrivi in modo coerente, anche col telefono.</p>
+</div></section>
+
+<!-- 06 3D -->
+<section id="3d"><div class="wrap">
+  <p class="mono">06 · Elementi 3D</p>
+  <h2>La Testa, in tre stati.</h2>
+  <div class="grid g3" style="margin-top:2rem">
+    <div class="card tilt"><div class="num">I</div><h3>Pensieri in orbita</h3><p>Homepage: il busto ruota piano seguendo il mouse. Dalla calotta aperta escono 8–12 oggetti (candela, tazza, chiave, conchiglia, foglia, pennino…) che orbitano. <b>Ogni oggetto è un link</b> a un cassetto/categoria: si afferra, si trascina, si lascia e torna in orbita.</p></div>
+    <div class="card tilt"><div class="num">II</div><h3>Entrare nella testa</h3><p>Allo scroll la camera si avvicina e «entra» dalla calotta: la scena diventa la cassettiera interna. Racconta in 3 secondi <i>chi siamo e cosa vendiamo</i> senza un paragrafo.</p></div>
+    <div class="card tilt"><div class="num">III</div><h3>La testa che si distrae</h3><p>Se l'utente resta fermo ~8 s, il busto «guarda altrove» e un oggetto scappa dall'orbita verso un prodotto in pagina. Easter egg utile: porta verso una scoperta.</p></div>
+  </div>
+  <table style="margin-top:2rem">
+    <tr><th>Asset</th><th>Strumento</th><th>Budget</th></tr>
+    <tr><td>Busto stilizzato (low-poly «gesso», non una statua reale copiata)</td><td>Blender (GPL, da installare) → glTF + Draco/Meshopt</td><td>&lt; 400 KB</td></tr>
+    <tr><td>8–12 oggetti-pensiero</td><td>Blender, materiali semplici + texture baked</td><td>&lt; 60 KB l'uno</td></tr>
+    <tr><td>Scena e interazioni</td><td>Three.js via React Three Fiber, caricata solo dopo il primo paint</td><td>~150 KB JS gz</td></tr>
+    <tr><td>Fallback (mobile debole, reduced-motion, no WebGL)</td><td>Render statico/loop video da Blender + parallax CSS</td><td>AVIF &lt; 120 KB</td></tr>
+  </table>
+</div></section>
+
+<!-- 07 MOTION -->
+<section id="motion" class="dark"><div class="wrap">
+  <p class="mono" style="color:var(--senape)">07 · Animazioni e microinterazioni (ognuna con uno scopo)</p>
+  <h2>Muoversi poco, ma muoversi strano.</h2>
+  <table style="color:var(--crema)">
+    <tr><th>Animazione</th><th>Cosa fa</th><th>Scopo</th></tr>
+    <tr><td>Il Filo</td><td>Linea SVG che si disegna allo scroll e collega card di prodotti lontani</td><td>Cross-selling narrativo</td></tr>
+    <tr><td>Titoli che si distraggono</td><td>Asse WONK di Fraunces che oscilla all'hover</td><td>Identità, zero costo prestazionale</td></tr>
+    <tr><td>Cassetti</td><td>Le categorie scorrono fuori come cassetti, con piccolo «clack»</td><td>Navigazione chiara e memorabile</td></tr>
+    <tr><td>Cartellino che si gira</td><td>Hover/tap sulla card → retro con «Perché è qui»</td><td>Racconto del prodotto, fiducia</td></tr>
+    <tr><td>Aggiungi al carrello</td><td>Il prodotto «vola» in una scatola regalo che si chiude</td><td>Feedback chiaro, piacere d'acquisto</td></tr>
+    <tr><td>Cursore</td><td>Su desktop, piccolo cerchio senape che diventa lente sui prodotti</td><td>Invito a esplorare</td></tr>
+    <tr><td>Transizioni pagina</td><td>View Transitions API: la foto prodotto si espande nella scheda</td><td>Continuità, percezione di velocità</td></tr>
+  </table>
+  <p style="margin-top:1rem;opacity:.85">Tutto disattivato o ridotto con <code>prefers-reduced-motion</code>. Strumenti: CSS + View Transitions + GSAP ScrollTrigger solo dove serve (il Filo).</p>
+</div></section>
+
+<!-- 08 UX -->
+<section id="ux"><div class="wrap">
+  <p class="mono">08 · Esperienza utente</p>
+  <h2>Tre modi di entrare. Uno solo per pagare.</h2>
+  <div class="grid g3" style="margin-top:2rem">
+    <div class="card"><p class="mono">Chi sa cosa vuole</p><h3>Cerca & Cassetti</h3><p>Ricerca sempre visibile, categorie, filtri, ordinamento. Zero ostacoli: in 2 tap al prodotto.</p></div>
+    <div class="card"><p class="mono">Chi deve fare un regalo</p><h3>«Per una testa che…»</h3><p>Gift finder in 3 domande ironiche («Che faccia fa la domenica mattina?»), filtra per budget, propone 3 oggetti + una gift box.</p></div>
+    <div class="card"><p class="mono">Chi è qui per curiosare</p><h3>«Distraimi»</h3><p>Pulsante blu fisso: porta a un prodotto a caso, con una frase. Ogni click è una nuova digressione. Variante: «Segui il filo» per catene di prodotti collegati.</p></div>
+  </div>
+  <h3 style="margin-top:3rem">Mobile: progettato a parte</h3>
+  <p>Hero con la Testa in versione leggera (pochi oggetti, niente ombre realtime) oppure loop video; i cassetti diventano una <b>pila di carte da sfogliare</b> col pollice; «Distraimi» diventa uno <b>scuotimento</b> del telefono (opzionale) o il pulsante centrale della tab bar in basso: Cassetti · Cerca · <b>Distraimi</b> · Preferiti · Borsa.</p>
+  <h3 style="margin-top:2rem">Scheda prodotto = cartellino da museo</h3>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="cartellino">REPERTO N. ____<br>Nome · Marchio · Provenienza<br>— Perché è qui (scritto da chi l'ha scelto)<br>— Com'è fatto · materiali · misure<br>— Come si usa<br>— Prezzo · varianti · disponibilità reale<br>— «Una cosa tira l'altra»: 3 correlati collegati dal Filo</div>
+    <div><p>Sopra la piega: foto, nome, prezzo, varianti, «Aggiungi alla borsa» e disponibilità. Il racconto viene subito dopo, mai al posto delle informazioni.</p><p>Spedizione, resi e tempi sempre accanto al pulsante: è lì che si decide l'acquisto.</p></div>
+  </div>
+</div></section>
+
+<!-- 09 MAPPA -->
+<section id="mappa" class="olive"><div class="wrap">
+  <p class="mono" style="color:var(--burro)">09 · Struttura del sito</p>
+  <h2>La mappa della testa.</h2>
+<div class="tree">/                       La Testa (home: busto 3D, cassetti, il Filo, Distraimi, newsletter)
+├── /cassetti           Shop: tutte le categorie, filtri, ricerca, ordinamento
+│   ├── /cassetti/[categoria]     es. profumi-e-fumi, te-e-botaniche, ceramiche…
+│   └── /reperto/[prodotto]       Scheda prodotto
+├── /scoperte           «Le nostre scoperte» – selezione editoriale e marchi
+│   └── /scoperte/marchi/[marchio]
+├── /fuori-traccia      Insoliti, novità, curiosità
+├── /fatto-qui          Le nostre creazioni: stampe, illustrazioni, cartoline
+├── /scatole            Gift box pronte + «Componi la tua scatola»
+├── /per-una-testa-che  Gift finder
+├── /distraimi          Prodotto a caso (anche come pulsante globale)
+├── /diario             Magazine / Journal (SEO, idee regalo, storie)
+├── /chi-siamo          La filosofia, con ironia
+├── /preferiti          Wishlist
+├── /borsa              Carrello → checkout del provider
+├── /c/[campagna]       Landing page campagne e collezioni (Natale, San Valentino…)
+└── /info               Spedizioni · Resi · Pagamenti · Contatti · Privacy · Cookie · Condizioni</div>
+  <p style="margin-top:1rem">URL in italiano e parlanti, ma i nomi in menu restano comprensibili («Shop», «Regali») accanto a quelli di brand: personalità sì, confusione no.</p>
+</div></section>
+
+<!-- 10 MARKETING -->
+<section id="mkt"><div class="wrap">
+  <p class="mono">10 · Marketing e conversione</p>
+  <h2>Bello. E che vende.</h2>
+  <div class="grid g2" style="margin-top:2rem">
+    <div class="card"><h3>Newsletter «La Digressione»</h3><p>Una mail ogni 2 settimane: 1 oggetto, 1 storia, 1 cosa che non c'entra. Lead magnet: <b>«Il Quaderno delle Distrazioni»</b>, stampabile PDF illustrato (o 10% sul primo ordine). Iscrizione inline nel footer e dopo «Distraimi» per la 3ª volta — mai popup all'apertura.</p></div>
+    <div class="card"><h3>Carrello e ordine medio</h3><p>Recupero carrelli (email automatiche del provider, 1h / 24h / 72h, tono ironico). Soglia spedizione gratuita visibile come «ti mancano €8 per…». Cross-sell col Filo, upsell «mettilo in scatola».</p></div>
+    <div class="card"><h3>Fiducia</h3><p>Recensioni raccolte solo da acquisti verificati, via email post-consegna. Nessuna recensione finta o importata. Wishlist condivisibile («lista dei desideri da lasciare in giro»).</p></div>
+    <div class="card"><h3>Social come stesso universo</h3><p>Instagram: formati fissi — <i>Reperto della settimana</i> (cartellino), <i>Il Filo</i> (carosello di 5 oggetti collegati), <i>Distrazione del lunedì</i>. Pinterest: bacheche per «tipo di testa» e per occasione, pin verticali con la stessa grafica cartellino. Feed Instagram shoppable dal catalogo.</p></div>
+    <div class="card"><h3>SEO</h3><p>Diario con articoli su ricerche reali (idee regalo per…, come scegliere un tè…), dati strutturati Product/Offer/Breadcrumb/Article, sitemap, URL puliti, pagine marchio. Landing per campagne stagionali.</p></div>
+    <div class="card"><h3>Tracciamento rispettoso</h3><p>Banner cookie conforme (consenso granulare), Consent Mode v2 per Google Ads, Meta Pixel + Conversions API solo con consenso. Analytics cookieless (Plausible/Umami) sempre attivi per le metriche base.</p></div>
+  </div>
+</div></section>
+
+<!-- 11 STACK -->
+<section id="stack" class="dark"><div class="wrap">
+  <p class="mono" style="color:var(--senape)">11 · Stack proposto (motivato)</p>
+  <h2>Pochi strumenti, quelli giusti.</h2>
+  <table style="color:var(--crema)">
+    <tr><th>Livello</th><th>Scelta</th><th>Perché</th></tr>
+    <tr><td>Frontend</td><td><b>Next.js + TypeScript</b>, CSS moderno (CSS Modules + variabili di design)</td><td>SSR/SSG per SEO e velocità; Tailwind evitato per tenere un design system su misura, non «da template».</td></tr>
+    <tr><td>3D</td><td><b>React Three Fiber + drei</b>, modelli da <b>Blender</b></td><td>Solo in home e caricato in differita: l'effetto c'è, il LCP non ne soffre.</td></tr>
+    <tr><td>Animazioni</td><td>CSS + View Transitions, <b>GSAP</b> solo per il Filo</td><td>Framer Motion superfluo: meno JS.</td></tr>
+    <tr><td>E-commerce</td><td><b>Shopify (headless, Storefront API)</b></td><td>Gestione prodotti/prezzi/scorte/immagini da app anche da telefono, checkout sicuro PCI, pagamenti (carte, PayPal, Satispay via app), IVA, recupero carrelli e Shopify Email inclusi. Nessun pagamento gestito da noi.</td></tr>
+    <tr><td>Contenuti</td><td><b>Shopify Metaobjects + Blog</b></td><td>«Perché è qui», cassetti, fili, Diario: tutto dallo stesso pannello. Niente secondo CMS da pagare.</td></tr>
+    <tr><td>Hosting</td><td>Vercel o Netlify (piano gratuito all'inizio)</td><td>Deploy automatici, CDN, immagini ottimizzate.</td></tr>
+  </table>
+  <p class="note" style="margin-top:1.5rem">Alternativa a costo zero di piattaforma: WooCommerce headless — più manutenzione e sicurezza a carico vostro; la sconsiglio per un negozio senza sviluppatore interno. <b>Shopify ha un costo mensile</b> (piano Basic): serve la vostra autorizzazione prima di aprire qualunque account.</p>
+</div></section>
+
+<!-- 12 NEXT -->
+<section id="next"><div class="wrap">
+  <p class="mono">12 · Cosa mi serve per passare alla Fase 2</p>
+  <h2>Quattro decisioni.</h2>
+  <div class="grid g2" style="margin-top:2rem">
+    <div class="card"><div class="num">1</div><h3>La direzione «Testa / Cassetti / Filo» vi convince?</h3><p>Oppure preferite spingere di più su un'altra delle idee (es. solo il cabinet, senza busto).</p></div>
+    <div class="card"><div class="num">2</div><h3>Shopify headless: ok?</h3><p>Il prototipo non ne ha bisogno (dati segnaposto); serve deciderlo prima della Fase 4.</p></div>
+    <div class="card"><div class="num">3</div><h3>Prodotti e marchi reali</h3><p>Anche 10–15 per iniziare, con foto se esistono. Finché non arrivano, il prototipo usa schede <b>dichiaratamente segnaposto</b>: niente prodotti, prezzi o recensioni inventati.</p></div>
+    <div class="card"><div class="num">4</div><h3>Negozio fisico?</h3><p>Indirizzo, orari, città: cambiano «Chi siamo», SEO locale e ritiro in negozio.</p></div>
+  </div>
+  <p style="margin-top:2.5rem;font-family:Fraunces;font-size:clamp(1.6rem,3vw,2.4rem);font-style:italic;color:var(--bordeaux)">Prossimo passo, Fase 2: prototipo navigabile di home (con la Testa 3D), cassetti, scheda prodotto e «Distraimi».</p>
+</div></section>
+
+</body>
+</html>
