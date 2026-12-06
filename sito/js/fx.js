@@ -135,3 +135,57 @@ export function scatolaScroll(root, cleanup) {
   const on = () => { const r = s.getBoundingClientRect(); const p = Math.min(Math.max(1 - (r.top + r.height / 2) / innerHeight, 0), 1); s.style.setProperty('--p', p.toFixed(3)); };
   addEventListener('scroll', on, { passive: true }); on(); cleanup.push(() => removeEventListener('scroll', on));
 }
+
+/* ---------- scroll morbido (rotella), velocità, parallasse, barra di avanzamento ----------
+   Lo scroll resta nativo: con la rotella interpoliamo verso il bersaglio (inerzia leggera).
+   Tastiera, barra, touch, ancore: nativi. Con reduced-motion o touch niente interpolazione. */
+const par = new Set();
+let pio;
+export function parallax(root) {
+  if (reduced) return;
+  pio ??= new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? par.add(e.target) : par.delete(e.target))), { rootMargin: '10% 0px' });
+  par.clear();
+  root.querySelectorAll('.reperto .art, [data-par]').forEach((el) => pio.observe(el));
+}
+export function smooth() {
+  const de = document.documentElement, bar = document.createElement('div');
+  bar.className = 'progresso'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar);
+  let cur = scrollY, tgt = scrollY, mine = false, last = scrollY, v = 0, vOut = 0;
+  const max = () => de.scrollHeight - innerHeight;
+  const annidato = (el) => { for (; el && el !== document.body && el !== de; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true; } return false; };
+  if (fine && !reduced) {
+    de.style.scrollBehavior = 'auto';
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains('bloccato') || document.querySelector('.tenda') || annidato(e.target)) return;
+      e.preventDefault();
+      if (!mine) cur = tgt = scrollY;
+      tgt = Math.max(0, Math.min(max(), tgt + e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)));
+      mine = true;
+    }, { passive: false });
+    addEventListener('scroll', () => { if (mine && Math.abs(scrollY - cur) > 4) mine = false; if (!mine) cur = tgt = scrollY; }, { passive: true });
+  }
+  const main = document.getElementById('main');
+  const loop = () => {
+    if (mine) { cur += (tgt - cur) * 0.1; if (Math.abs(tgt - cur) < 0.5) { cur = tgt; mine = false; } scrollTo({ top: cur, behavior: 'instant' }); }
+    const y = scrollY; v = lerp(v, y - last, 0.15); last = y;
+    const m = max(); bar.style.transform = `scaleX(${m > 0 ? y / m : 0})`;
+    if (!reduced) {
+      const vc = Math.max(-40, Math.min(40, v));
+      if (Math.abs(vc - vOut) > 0.08) { vOut = Math.abs(vc) < 0.08 ? 0 : vc; main.style.setProperty('--vel', vOut.toFixed(2)); }
+      const h = innerHeight, rs = [...par].map((el) => [el, el.getBoundingClientRect()]);
+      rs.forEach(([el, r]) => { const k = ((r.top + r.height / 2) / h - 0.5); el.style.setProperty('--py', `${(k * -18).toFixed(1)}px`); });
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+/* ---------- link del menu che "rotolano" e bottoni che si riempiono dal punto d'ingresso ---------- */
+export function microInterazioni() {
+  document.querySelectorAll('.menu a').forEach((a) => { const t = a.textContent; a.innerHTML = `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`; });
+  if (!fine || reduced) return;
+  addEventListener('pointerover', (e) => {
+    const b = e.target.closest?.('.btn'); if (!b || b.contains(e.relatedTarget)) return;
+    const r = b.getBoundingClientRect(); b.style.setProperty('--bx', `${e.clientX - r.left}px`); b.style.setProperty('--by', `${e.clientY - r.top}px`);
+  }, { passive: true });
+}

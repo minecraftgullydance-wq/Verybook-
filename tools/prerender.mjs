@@ -1,6 +1,6 @@
 // Genera dist/: una pagina HTML statica per ogni rotta (SEO, anteprime social), sitemap e robots.
 // Uso: SITE_URL=https://www.dominio.it node prerender.mjs
-import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { render, ROTTE, nf } from '../sito/js/pages.js';
 import { build } from 'esbuild';
 const SITE = (process.env.SITE_URL || 'https://www.example.com').replace(/\/$/, ''), SRC = '../sito', OUT = '../dist';
@@ -28,11 +28,11 @@ console.log(`dist/: ${ROTTE.length} pagine + 404, sitemap, robots (SITE_URL=${SI
 // Anteprima per claude.ai: stessi file della build, percorsi relativi, navigazione interna senza cambiare URL.
 const PRE = '../anteprima';
 rmSync(PRE, { recursive: true, force: true }); mkdirSync(PRE);
-for (const d of ['js', 'css', 'fonts', 'modelli']) cpSync(`${OUT}/${d}`, `${PRE}/${d}`, { recursive: true });
+for (const d of ['js', 'css', 'fonts', 'modelli', 'img'].filter((d) => existsSync(`${OUT}/${d}`))) cpSync(`${OUT}/${d}`, `${PRE}/${d}`, { recursive: true });
 cpSync(`${OUT}/favicon.svg`, `${PRE}/favicon.svg`);
 for (const f of (await import('node:fs')).readdirSync(`${PRE}/js`)) if (f.endsWith('.txt')) rmSync(`${PRE}/js/${f}`);
 writeFileSync(`${PRE}/index.html`, page('/', render('/')).replace('<html lang="it">', '<html lang="it" data-anteprima>')
-  .replace(/(href|src)="\/(css|js|fonts|favicon)/g, '$1="$2').replace('<!--SEO-->', ''));
+  .replace(/(href|src)="\/(css|js|fonts|favicon|img)/g, '$1="$2').replace('<!--SEO-->', ''));
 // claude.ai: modelli in formato raw (niente WebAssembly né data: URI, bloccati dal CSP).
 rmSync(`${PRE}/modelli`, { recursive: true }); cpSync('../assets/modelli/raw', `${PRE}/modelli`, { recursive: true });
 console.log('anteprima/: pronta');

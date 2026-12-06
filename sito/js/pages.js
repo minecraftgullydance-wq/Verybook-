@@ -7,14 +7,17 @@ export const eur = (n) => n.toLocaleString('it-IT', { style: 'currency', currenc
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const cas = (id) => CASSETTI.find((c) => c.id === id);
 export const prod = (id) => PRODOTTI.find((p) => p.id === id);
+// Foto reali: file in sito/img/prodotti/, elencati nel campo «foto» del prodotto. Senza foto: illustrazione.
+const IMG = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-anteprima') ? 'img/prodotti/' : '/img/prodotti/';
+const figura = (p, c, a, alt = '') => p.foto?.length ? `<img src="${IMG}${p.foto[0]}" alt="${esc(alt)}" loading="lazy" decoding="async" width="800" height="1000">` : art(c.glifo, c.colore + a);
 const n = (k) => (k === 1 ? '1 reperto' : `${k} reperti`);
-const placeholder = '<p class="fascia">Prodotti in arrivo: foto e schede definitive in preparazione. Ordini aperti quando attiviamo del pagamento.</p>';
+const placeholder = '<p class="fascia">Prodotti in arrivo: foto e schede definitive in preparazione. Ordini aperti quando attiviamo il pagamento.</p>';
 
 export const card = (p, i = 0) => {
   const c = cas(p.c);
   return `<li class="reperto" style="--r:${(i % 2 ? 1 : -1) * (0.4 + (i % 3) * 0.3)}deg">
     <a href="/reperto/${p.id}" class="reperto-in" data-cursor="apri" data-morph="${p.id}">
-      <span class="fronte"><span class="art" data-art="${p.id}">${art(c.glifo, c.colore + '33')}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}</span>
+      <span class="fronte"><span class="art" data-art="${p.id}">${figura(p, c, '33')}</span><span class="nome">${esc(p.nome)}</span><span class="prezzo">${eur(p.prezzo)}</span>
         ${p.novita ? '<span class="bollo">novità</span>' : ''}${p.disp !== 'disponibile' ? `<span class="bollo b2">${esc(p.disp)}</span>` : ''}</span>
       <span class="retro cartellino"><b>Perché è qui</b><br>${esc(p.perche)}</span>
     </a>
@@ -132,7 +135,9 @@ function reperto(id) {
   return { title: p.nome, desc: `${p.nome} — ${p.perche}`.slice(0, 155), jsonld: ld, html: `<article class="blocco scheda"><div class="wrap">
     <a class="indietro mono" href="/cassetti/${c.id}">← ${c.nome}</a>
     <div class="scheda-grid">
-      <div class="foto" style="--col:${c.colore}"><span class="art" data-foto>${art(c.glifo, c.colore + '44')}</span><p class="didascalia mono">Immagine segnaposto · le foto reali arriveranno dallo shooting</p></div>
+      <div class="foto" style="--col:${c.colore}">${p.foto?.length
+        ? `<img class="foto-img" data-foto src="${IMG}${p.foto[0]}" alt="${esc(p.nome)}" width="1000" height="920" decoding="async">${p.foto.length > 1 ? `<div class="miniature" role="group" aria-label="Altre foto">${p.foto.map((f, i) => `<button data-thumb="${IMG}${f}" aria-pressed="${!i}" aria-label="Foto ${i + 1}"><img src="${IMG}${f}" alt="" loading="lazy" width="64" height="64"></button>`).join('')}</div>` : ''}`
+        : `<span class="art" data-foto>${art(c.glifo, c.colore + '44')}</span><p class="didascalia mono">Illustrazione provvisoria · le foto del prodotto arriveranno a breve</p>`}</div>
       <div class="scheda-testo">
         <p class="mono" data-in>${esc(p.marchio)}</p><h1 class="h2" data-split>${esc(p.nome)}</h1>
         <p class="prezzo-g" data-in>${eur(p.prezzo)} <span class="disp d-${p.disp.replace(/\s/g, '')}">${esc(p.disp)}</span></p>

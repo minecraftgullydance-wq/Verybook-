@@ -1,6 +1,6 @@
 import { PRODOTTI } from './data.js';
 import { render, ctx, eur, esc, prod, cas, grid, lista, filtra, distraimi, regalo } from './pages.js';
-import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot, scatolaScroll } from './fx.js';
+import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot, scatolaScroll, smooth, parallax, microInterazioni } from './fx.js';
 import { checkoutAttivo, creaCheckout } from './shop.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,7 +23,7 @@ function paint(path, first) {
   if (!first) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   const seg = path.split('/')[1] || '';
   ({ '': initHome, cassetti: initShop, scoperte: initShop, 'fuori-traccia': initShop, 'fatto-qui': initShop, distraimi: () => slot(main), preferiti: initFav, scatole: initBox, 'per-una-testa-che': () => { giftState = { step: 0, ans: [] }; } })[seg]?.();
-  reveal(main);
+  reveal(main); parallax(main);
 }
 function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push = true } = {}) {
   const u = new URL(url, location.origin);
@@ -42,18 +42,26 @@ function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push =
   const t = document.startViewTransition(swap);
   t.finished.finally(() => { delete de.dataset.vt; });
 }
-// Tenda: un pannello bordeaux sale col nome della pagina di arrivo, il filo senape lo attraversa, poi si apre verso l'alto.
+// Tenda: tre strati (senape, corallo, bordeaux) salgono con il bordo curvo come un liquido, la pagina vecchia arretra;
+// sull'ultimo strato compare il nome della pagina e passa il filo; poi gli strati escono verso l'alto e la nuova pagina sale.
 let tendaAttiva = null;
 async function tenda(label, swap) {
   if (tendaAttiva) { swap(); return; }
   const c = document.createElement('div'); c.className = 'tenda'; c.setAttribute('aria-hidden', 'true');
-  let k = 0; c.innerHTML = `<p>${label.split(' ').map((w) => `<b class="tw">${[...w].map((ch) => `<span style="--i:${k++}">${esc(ch)}</span>`).join('')}</b>`).join(' ')}</p><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 60 C200 0,300 100,500 50 S800 0,1000 55"/></svg>`;
+  let k = 0; const testo = `<p>${label.split(' ').map((w) => `<b class="tw">${[...w].map((ch) => `<span style="--i:${k++}">${esc(ch)}</span>`).join('')}</b>`).join(' ')}</p><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 60 C200 0,300 100,500 50 S800 0,1000 55"/></svg>`;
+  c.innerHTML = `<i class="tl t1"></i><i class="tl t2"></i><div class="tl t3">${testo}</div>`;
   document.body.append(c); tendaAttiva = c;
-  const E = 'cubic-bezier(.77,0,.18,1)';
-  await c.animate([{ clipPath: 'polygon(0 100%,100% 100%,100% 100%,0 100%)' }, { clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)' }], { duration: 520, easing: E, fill: 'forwards' }).finished;
-  swap(); c.classList.add('piena');
-  await new Promise((r) => setTimeout(r, 380));
-  await c.animate([{ clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)' }, { clipPath: 'polygon(0 0,100% 0,100% 0,0 0)' }], { duration: 620, easing: E, fill: 'forwards' }).finished;
+  const L = [...c.querySelectorAll('.tl')], E = 'cubic-bezier(.76,0,.24,1)', curva = '18vh';
+  const su = (el, i) => el.animate([{ transform: 'translateY(100%)', borderRadius: `50% 50% 0 0 / ${curva} ${curva} 0 0` }, { transform: 'translateY(0)', borderRadius: '0 0 0 0 / 0 0 0 0' }],
+    { duration: 760, delay: i * 85, easing: E, fill: 'both' });
+  const via = (el, i) => el.animate([{ transform: 'translateY(0)', borderRadius: '0 0 0 0 / 0 0 0 0' }, { transform: 'translateY(-100%)', borderRadius: `0 0 50% 50% / 0 0 ${curva} ${curva}` }],
+    { duration: 820, delay: i * 85, easing: E, fill: 'both' });
+  const esce = main.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-7vh) scale(.94)', opacity: .35 }], { duration: 800, easing: E, fill: 'forwards' });
+  await Promise.all(L.map((el, i) => su(el, i).finished));
+  esce.cancel(); swap(); c.classList.add('piena');
+  await new Promise((r) => setTimeout(r, 420));
+  main.animate([{ transform: 'translateY(14vh) scale(1.03)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: 160, easing: 'cubic-bezier(.2,.9,.1,1)', fill: 'backwards' });
+  await Promise.all([...L].reverse().map((el, i) => via(el, i).finished));
   c.remove(); tendaAttiva = null;
 }
 addEventListener('popstate', () => { if (!ANTEPRIMA) go(location.pathname, { push: false }); });
@@ -101,7 +109,7 @@ function initFilo() {
 /* ---------- shop ---------- */
 function initShop() {
   const f = $('[data-shop]'); const st = { c: $('.chip[aria-pressed="true"]')?.dataset.c || '', tag: f.dataset.tag, q: '', o: '', solo: false };
-  const upd = () => { const l = $('#lista'); const swap = () => { l.innerHTML = lista(filtra(st)); reveal(l); };
+  const upd = () => { const l = $('#lista'); const swap = () => { l.innerHTML = lista(filtra(st)); reveal(l); parallax(main); };
     document.startViewTransition && !reduced ? (document.documentElement.dataset.vt = 'lista', document.startViewTransition(swap).finished.finally(() => delete document.documentElement.dataset.vt)) : swap(); };
   f.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { st.c = b.dataset.c; f.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); upd();
     if (!st.tag && !ANTEPRIMA) history.replaceState({}, '', st.c ? `/cassetti/${st.c}` : '/cassetti'); }));
@@ -175,6 +183,7 @@ document.addEventListener('click', async (e) => {
   if (t.hasAttribute('data-restart')) { giftState = { step: 0, ans: [] }; main.innerHTML = regalo().html; reveal(main); }
   if (t.hasAttribute('data-share')) { const d = { title: document.title, url: location.href }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(location.href); toast('Link copiato.'); } } catch {} }
   if (t.hasAttribute('data-checkout') && checkoutAttivo()) { try { location.href = await creaCheckout(bag.flatMap((i) => (i.box ? i.box.map((id) => ({ variantId: prod(id).variantId, q: i.q })) : [{ variantId: prod(i.id).variantId, q: i.q }]))); } catch (err) { toast(err.message); } }
+  if (t.dataset.thumb) { const im = $('.foto-img'); im.animate([{ opacity: .2, scale: '.97' }, { opacity: 1, scale: '1' }], { duration: 450, easing: 'ease-out' }); im.src = t.dataset.thumb; t.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === t)); }
   if (t.matches('[data-openbag]')) toggleBag(true);
   if (t.matches('.chiudi')) toggleBag(false);
   if (t.matches('[data-cookie]')) { store.set('lta-consenso', { stat: t.dataset.cookie === 'si', mkt: t.dataset.cookie === 'si', quando: Date.now() }); $('#cookie').hidden = true; }
@@ -188,7 +197,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleBag(false); }
 if (!store.get('lta-consenso', null)) $('#cookie').hidden = false;
 
 bagEl.inert = true; renderBag();
-cursor(); magnetsAndTilt();
+cursor(); magnetsAndTilt(); smooth(); microInterazioni();
 const first = corrente;
 if (first === '/') { main.innerHTML = ''; await intro(); }
 paint(first, true);

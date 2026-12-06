@@ -265,14 +265,44 @@ html[data-vt=fade]::view-transition-new(root),html[data-vt=lista]::view-transiti
 .hero-scroll.statico .scendi,.hero-scroll.statico .dentro{display:none}
 .interno{background:#1d070c;color:var(--crema);margin-top:-1px}.interno .mono{color:var(--rosa)}
 .interno .cassetto{box-shadow:0 4px 0 #000,0 0 0 1px #0000}
-.tenda{position:fixed;inset:0;z-index:120;background:var(--bordeaux);display:grid;place-content:center;pointer-events:all}
+.tenda{position:fixed;inset:0;z-index:120;pointer-events:all;overflow:hidden}
+.tl{position:absolute;inset:0;display:block;transform:translateY(100%);will-change:transform}.t1{background:var(--senape)}.t2{background:var(--corallo)}.t3{background:var(--bordeaux);display:grid;place-content:center}
 .tenda p{font:800 clamp(2.2rem,9vw,7.5rem)/1.05 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--crema);display:flex;flex-wrap:wrap;justify-content:center;column-gap:.25em;max-width:92vw;text-align:center;padding:.1em .2em}
 .tenda .tw{display:inline-flex;overflow:hidden;font-weight:inherit;padding-bottom:.08em}
-.tenda span{display:inline-block;transform:translateY(110%) rotate(8deg);animation:tenda-l .7s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(180ms + var(--i) * 28ms)}
+.tenda span{display:inline-block;transform:translateY(110%) rotate(8deg);}
+.tenda.piena span{animation:tenda-l .7s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * 26ms)}
 .tenda span:nth-child(odd){color:var(--crema)}.tenda span:nth-child(3n){font-style:italic;font-weight:300;color:var(--senape)}
 @keyframes tenda-l{to{transform:none}}
 .tenda svg{position:absolute;left:0;right:0;top:55%;width:100%;height:12vh}
-.tenda path{fill:none;stroke:var(--senape);stroke-width:3;stroke-dasharray:1200;stroke-dashoffset:1200;animation:tenda-f .9s .1s cubic-bezier(.6,0,.2,1) forwards;vector-effect:non-scaling-stroke}
+.tenda path{fill:none;stroke:var(--senape);stroke-width:3;stroke-dasharray:1200;stroke-dashoffset:1200;vector-effect:non-scaling-stroke}.tenda.piena path{animation:tenda-f .9s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes tenda-f{to{stroke-dashoffset:0}}
 @media(max-width:899px){.hero-scroll{height:220vh}}
 .firma{font:italic 1.3rem var(--serif);margin-top:2rem}
+
+/* =================== Fase 4b: scroll morbido, parallasse, micro-interazioni =================== */
+.progresso{position:fixed;left:0;top:0;right:0;height:3px;z-index:130;background:linear-gradient(90deg,var(--senape),var(--corallo));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+/* card: la figura si rivela dal basso come una tendina e "respira" con lo scroll */
+.fronte .art{overflow:hidden;border:1.5px solid var(--ink);border-radius:3px;position:relative}
+.fronte .art>svg,.fronte .art>img{border:0;border-radius:0}
+.fronte .art>*{width:100%;height:100%;object-fit:cover;display:block;transform:translateY(var(--py,0px));scale:1.5;transition:scale 1.5s var(--ease) var(--d,0ms)}
+.reperto .fronte .art{clip-path:inset(100% 0 0 0);transition:clip-path 1.15s cubic-bezier(.77,0,.18,1) calc(var(--d,0ms) + 120ms)}
+.reperto.vis .fronte .art{clip-path:inset(0 0 0 0)}.reperto.vis .fronte .art>*{scale:1.12}
+.reperto-in:hover .fronte .art>*{scale:1.2;transition-duration:.8s;transition-delay:0s}
+/* la griglia si piega appena con la velocità di scroll */
+.reperti{transform:skewY(calc(var(--vel,0) * -.05deg));transform-origin:50% 0;will-change:transform}
+.marquee{transform:rotate(calc(var(--vel,0) * .03deg))}
+/* menu: il testo rotola */
+.roll{display:inline-grid;overflow:hidden;vertical-align:bottom;line-height:1.25}
+.roll>span{grid-area:1/1;transition:transform .55s var(--ease)}.roll>span+span{transform:translateY(105%)}
+.menu a:hover .roll>span:first-child{transform:translateY(-105%)}.menu a:hover .roll>span+span{transform:none}
+.menu a:hover{text-decoration:none}
+/* bottoni: il colore entra dal punto in cui arriva il mouse */
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .2s,box-shadow .2s,color .35s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);clip-path:circle(0 at var(--bx,50%) var(--by,50%));transition:clip-path .6s var(--ease);pointer-events:none}
+.btn:not(:disabled):hover::before{clip-path:circle(160% at var(--bx,50%) var(--by,50%))}.btn:not(:disabled):hover{color:var(--crema)}
+.hero .btn::before,.bordeaux .btn::before{background:var(--crema)}.hero .btn:not(:disabled):hover,.bordeaux .btn:not(:disabled):hover{color:var(--ink)}
+/* foto vere dei prodotti (quando ci sono) */
+.foto .foto-img{width:100%;aspect-ratio:1/.92;object-fit:cover;border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--col);display:block;background:#fff}
+.miniature{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}.miniature button{width:64px;height:64px;padding:0;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;cursor:pointer;background:#fff}
+.miniature img{width:100%;height:100%;object-fit:cover}.miniature [aria-pressed=true]{outline:3px solid var(--corallo);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.reperto .fronte .art{clip-path:none!important}.fronte .art>*{scale:1.05!important;transform:none!important}.reperti,.marquee{transform:none!important}.progresso{display:none}}
