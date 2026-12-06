@@ -33,12 +33,6 @@ cpSync(`${OUT}/favicon.svg`, `${PRE}/favicon.svg`);
 for (const f of (await import('node:fs')).readdirSync(`${PRE}/js`)) if (f.endsWith('.txt')) rmSync(`${PRE}/js/${f}`);
 writeFileSync(`${PRE}/index.html`, page('/', render('/')).replace('<html lang="it">', '<html lang="it" data-anteprima>')
   .replace(/(href|src)="\/(css|js|fonts|favicon)/g, '$1="$2').replace('<!--SEO-->', ''));
-// claude.ai non serve .glb: converto in glTF JSON con dati incorporati (.json).
-{ const { NodeIO } = await import('@gltf-transform/core'); const { EXTMeshoptCompression, KHRMeshQuantization } = await import('@gltf-transform/extensions'); const { MeshoptDecoder, MeshoptEncoder } = await import('meshoptimizer');
-  await MeshoptDecoder.ready; await MeshoptEncoder.ready;
-  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-  for (const f of (await import('node:fs')).readdirSync(`${PRE}/modelli`)) { if (!f.endsWith('.glb')) continue;
-    const doc = await io.read(`${PRE}/modelli/${f}`); const { json, resources } = await io.writeJSON(doc);
-    for (const b of json.buffers || []) if (b.uri && resources[b.uri]) b.uri = 'data:application/octet-stream;base64,' + Buffer.from(resources[b.uri]).toString('base64');
-    writeFileSync(`${PRE}/modelli/${f.replace('.glb', '.json')}`, JSON.stringify(json)); rmSync(`${PRE}/modelli/${f}`); } }
+// claude.ai: modelli in formato raw (niente WebAssembly né data: URI, bloccati dal CSP).
+rmSync(`${PRE}/modelli`, { recursive: true }); cpSync('../assets/modelli/raw', `${PRE}/modelli`, { recursive: true });
 console.log('anteprima/: pronta');

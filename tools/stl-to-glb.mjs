@@ -49,6 +49,14 @@ for (const [nome, m] of Object.entries(MODELLI)) {
     for (const q of [a, c, d]) { N[q] += f[0]; N[q + 1] += f[1]; N[q + 2] += f[2]; }
   }
   for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+  // 5b) formato "raw" senza WebAssembly (per pagine con CSP restrittivo): posizioni Uint16 quantizzate, normali Int8, indici Uint16/32
+  { const mn2 = [Infinity, Infinity, Infinity], mx2 = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < Q.length; i += 3) for (let k = 0; k < 3; k++) { mn2[k] = Math.min(mn2[k], Q[i + k]); mx2[k] = Math.max(mx2[k], Q[i + k]); }
+    const sc = mx2.map((v, k) => (v - mn2[k]) / 65535 || 1), qp = new Uint16Array(Q.length), qn = new Int8Array(N.length);
+    for (let i = 0; i < Q.length; i++) { const k = i % 3; qp[i] = Math.round((Q[i] - mn2[k]) / sc[k]); qn[i] = Math.round(N[i] * 127); }
+    const qi = nu < 65536 ? Uint16Array.from(I) : I, b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
+    mkdirSync('../assets/modelli/raw', { recursive: true });
+    writeFileSync(`../assets/modelli/raw/${nome}.json`, JSON.stringify({ min: mn2, scale: sc, col: m.col, rough: m.rough, metal: m.metal, i32: !(qi instanceof Uint16Array), pos: b64(qp), nor: b64(qn), idx: b64(qi) })); }
   // 5) glTF
   const doc = new Document(), buf = doc.createBuffer();
   const prim = doc.createPrimitive()

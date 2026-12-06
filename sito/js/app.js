@@ -32,13 +32,29 @@ function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push =
   if (push && !ANTEPRIMA) history.pushState({}, '', u.pathname + u.search);
   toggleBag(false);
   const swap = () => paint(u.pathname);
-  if (!document.startViewTransition || reduced) return swap();
+  if (reduced) return swap();
+  if (!morph && push) return tenda(render(u.pathname).title.split(' — ')[0], swap);
+  if (!document.startViewTransition) return swap();
   const de = document.documentElement;
   de.style.setProperty('--cx', `${x}px`); de.style.setProperty('--cy', `${y}px`);
   de.dataset.vt = !push ? 'fade' : morph ? 'morph' : 'iris';
   if (morph) morph.style.viewTransitionName = 'foto';
   const t = document.startViewTransition(swap);
   t.finished.finally(() => { delete de.dataset.vt; });
+}
+// Tenda: un pannello bordeaux sale col nome della pagina di arrivo, il filo senape lo attraversa, poi si apre verso l'alto.
+let tendaAttiva = null;
+async function tenda(label, swap) {
+  if (tendaAttiva) { swap(); return; }
+  const c = document.createElement('div'); c.className = 'tenda'; c.setAttribute('aria-hidden', 'true');
+  let k = 0; c.innerHTML = `<p>${label.split(' ').map((w) => `<b class="tw">${[...w].map((ch) => `<span style="--i:${k++}">${esc(ch)}</span>`).join('')}</b>`).join(' ')}</p><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 60 C200 0,300 100,500 50 S800 0,1000 55"/></svg>`;
+  document.body.append(c); tendaAttiva = c;
+  const E = 'cubic-bezier(.77,0,.18,1)';
+  await c.animate([{ clipPath: 'polygon(0 100%,100% 100%,100% 100%,0 100%)' }, { clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)' }], { duration: 520, easing: E, fill: 'forwards' }).finished;
+  swap(); c.classList.add('piena');
+  await new Promise((r) => setTimeout(r, 380));
+  await c.animate([{ clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)' }, { clipPath: 'polygon(0 0,100% 0,100% 0,0 0)' }], { duration: 620, easing: E, fill: 'forwards' }).finished;
+  c.remove(); tendaAttiva = null;
 }
 addEventListener('popstate', () => { if (!ANTEPRIMA) go(location.pathname, { push: false }); });
 
@@ -47,6 +63,7 @@ async function initHome() {
   const canvas = $('#testa'), hint = $('#hint');
   const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
   const lowPower = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2;
+  if (!gl || reduced || lowPower) $('.hero-scroll')?.classList.add('statico');
   if (!gl || reduced || lowPower) canvas.replaceWith(Object.assign(document.createElement('div'), { className: 'testa-fallback', innerHTML: fallbackArt() }));
   else {
     const { initHead } = await import('./head3d.js');
@@ -56,7 +73,10 @@ async function initHome() {
       onDistracted: () => { hint.textContent = 'La testa è altrove. Lei, almeno.'; setTimeout(() => (hint.textContent = 'Afferra un pensiero. Oppure lascialo girare.'), 2800); } });
     canvas.addEventListener('hover', (e) => { if (e.detail) hint.textContent = `${cas(e.detail.id).nome} — clicca per aprire il cassetto`; });
     canvas.addEventListener('click', (e) => { lastPointer = e; });
-    const onScroll = () => head?.setProgress(Math.min(scrollY / innerHeight, 1) * 0.8);
+    const wrap = $('.hero-scroll'), hero = $('.hero');
+    const onScroll = () => { const r = wrap.getBoundingClientRect(), p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
+      hero.style.setProperty('--p', p.toFixed(4)); head?.setProgress(p); };
+    onScroll();
     addEventListener('scroll', onScroll, { passive: true }); cleanup.push(() => removeEventListener('scroll', onScroll));
   }
   initFilo(); marquee(main, cleanup); scatolaScroll(main, cleanup);

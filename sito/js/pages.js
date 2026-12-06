@@ -60,7 +60,7 @@ export function render(path) {
 
 function home() {
   return { title: 'La Testa Altrove — Oggetti per menti curiose', desc: 'Concept store italiano: candele, tè, ceramiche, cartoleria, bijoux e cose che non sapevi di volere. Non tutto ha un senso. Per fortuna.', html: `
-  <section class="hero" aria-label="Benvenuti">
+  <div class="hero-scroll"><section class="hero" aria-label="Benvenuti">
     <canvas id="testa" aria-hidden="true" data-cursor="trascina"></canvas>
     <div class="hero-testo">
       <p class="mono" data-in>Concept store · Italia</p>
@@ -70,12 +70,14 @@ function home() {
     </div>
     <p class="hint mono" id="hint" aria-live="polite">Afferra un pensiero. Oppure lascialo girare.</p>
     <nav class="sr-only" aria-label="Cassetti (alternativa alla scena 3D)">${CASSETTI.map((c) => `<a href="/cassetti/${c.id}">${c.nome}</a>`).join('')}</nav>
-  </section>
+    <p class="dentro" aria-hidden="true">Benvenuti <em>dentro.</em><span>È un po' in disordine.</span></p>
+    <span class="scendi mono" aria-hidden="true">Scorri ↓ per entrare</span>
+  </section></div>
   ${marquee()}
   <div class="percorso">
     <svg class="filo" aria-hidden="true" preserveAspectRatio="none"><path id="filo-path" /></svg>
-    <section id="cassetti" class="blocco"><div class="wrap">
-      <p class="mono" data-in>I cassetti</p><h2 data-split>Qui dentro c'è tutto. <em>Quasi.</em></h2>
+    <section id="cassetti" class="blocco interno"><div class="wrap">
+      <p class="mono" data-in>Dentro la testa · i cassetti</p><h2 data-split>Qui dentro c'è tutto. <em>Quasi.</em></h2>
       <ul class="cassettiera">${CASSETTI.map((c, i) => `<li style="--o:${[0, 6, 2, 9, 3, 7][i]}%;--col:${c.colore};--i:${i}" data-in>
         <a href="/cassetti/${c.id}" class="cassetto" data-cursor="apri"><span class="maniglia"></span><span class="cn">${c.nome}</span><span class="cs">${c.sub}</span><span class="ct">${n(PRODOTTI.filter((p) => p.c === c.id).length)}</span></a></li>`).join('')}</ul>
     </div></section>

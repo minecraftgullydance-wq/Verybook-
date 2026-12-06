@@ -247,3 +247,31 @@ html[data-vt=fade]::view-transition-new(root),html[data-vt=lista]::view-transiti
 .menu{gap:1.1rem}
 @media(min-width:900px) and (max-width:1180px){.menu a{font-size:.85rem}.menu{gap:.8rem}}
 @media(prefers-reduced-motion:reduce){[data-in],.reperto,.articoli li,.risposta{opacity:1!important;transform:none!important;translate:none!important}.w>span,.l{transform:none!important;opacity:1!important}}
+
+/* =================== Scroll "entra nella testa" + tenda =================== */
+.hero-scroll{height:240vh;position:relative}
+.hero-scroll .hero{position:sticky;top:56px;height:calc(100svh - 56px);min-height:0}
+.hero-scroll.statico{height:auto}.hero-scroll.statico .hero{position:relative;min-height:calc(100svh - 56px);height:auto}
+.hero{--p:0}
+.hero-testo{opacity:calc(1 - var(--p) * 3.2);transform:translateY(calc(var(--p) * -160px)) scale(calc(1 - var(--p) * .25));transform-origin:0 100%}
+.hero .hint{opacity:calc(1 - var(--p) * 5)}
+.hero::after{content:"";position:absolute;inset:0;background:#1d070c;pointer-events:none;opacity:clamp(0, calc((var(--p) - .82) * 6), 1)}
+.dentro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;z-index:2;color:var(--crema);
+  font:800 clamp(2.6rem,8vw,6.5rem)/.95 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;text-shadow:0 4px 40px #000a;
+  opacity:clamp(0, calc((var(--p) - .5) * 6), 1);transform:scale(calc(.85 + var(--p) * .25))}
+.dentro em{color:var(--senape);font-weight:300}.dentro span{display:block;font:italic 400 clamp(1.1rem,2.4vw,1.6rem) var(--serif);color:var(--rosa);margin-top:1rem}
+.scendi{position:absolute;bottom:1.3rem;left:50%;translate:-50% 0;color:var(--rosa);opacity:calc(1 - var(--p) * 8);animation:scendi 2s ease-in-out infinite}
+@keyframes scendi{50%{transform:translateY(6px)}}
+.hero-scroll.statico .scendi,.hero-scroll.statico .dentro{display:none}
+.interno{background:#1d070c;color:var(--crema);margin-top:-1px}.interno .mono{color:var(--rosa)}
+.interno .cassetto{box-shadow:0 4px 0 #000,0 0 0 1px #0000}
+.tenda{position:fixed;inset:0;z-index:120;background:var(--bordeaux);display:grid;place-content:center;pointer-events:all}
+.tenda p{font:800 clamp(2.2rem,9vw,7.5rem)/1.05 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--crema);display:flex;flex-wrap:wrap;justify-content:center;column-gap:.25em;max-width:92vw;text-align:center;padding:.1em .2em}
+.tenda .tw{display:inline-flex;overflow:hidden;font-weight:inherit;padding-bottom:.08em}
+.tenda span{display:inline-block;transform:translateY(110%) rotate(8deg);animation:tenda-l .7s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(180ms + var(--i) * 28ms)}
+.tenda span:nth-child(odd){color:var(--crema)}.tenda span:nth-child(3n){font-style:italic;font-weight:300;color:var(--senape)}
+@keyframes tenda-l{to{transform:none}}
+.tenda svg{position:absolute;left:0;right:0;top:55%;width:100%;height:12vh}
+.tenda path{fill:none;stroke:var(--senape);stroke-width:3;stroke-dasharray:1200;stroke-dashoffset:1200;animation:tenda-f .9s .1s cubic-bezier(.6,0,.2,1) forwards;vector-effect:non-scaling-stroke}
+@keyframes tenda-f{to{stroke-dashoffset:0}}
+@media(max-width:899px){.hero-scroll{height:220vh}}
