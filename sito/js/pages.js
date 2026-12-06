@@ -8,7 +8,7 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export const cas = (id) => CASSETTI.find((c) => c.id === id);
 export const prod = (id) => PRODOTTI.find((p) => p.id === id);
 const n = (k) => (k === 1 ? '1 reperto' : `${k} reperti`);
-const placeholder = '<p class="fascia">⚠ Prodotti, marchi e prezzi sono segnaposto del prototipo.</p>';
+const placeholder = '<p class="fascia">Prodotti in arrivo: foto e schede definitive in preparazione. Ordini aperti quando attiviamo del pagamento.</p>';
 
 export const card = (p, i = 0) => {
   const c = cas(p.c);
