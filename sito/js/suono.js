@@ -1,8 +1,8 @@
 /* Suoni generati dal vivo con Web Audio: nessun file, nessuna licenza da verificare.
-   Spenti di default; si accendono solo con il pulsante "Suono" (scelta ricordata). */
+   Accesi di default (partono al primo tocco); il pulsante "Suoni" li spegne e la scelta viene ricordata. */
 let ac = null, master = null, musBus = null, sfxBus = null, attivo = false, timer = null, passo = 0, prossimo = 0;
 const KEY = 'lta-suono';
-const leggi = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+const leggi = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
 const scrivi = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch {} };
 
 /* WAV muto in loop: su iPhone fa trattare il suono come "media", così si sente anche col tasto silenzioso */
@@ -103,23 +103,30 @@ export const suonoAttivo = () => attivo;
 function aggiornaBtn() {
   document.querySelectorAll('[data-suono]').forEach((b) => {
     b.setAttribute('aria-pressed', attivo);
-    b.setAttribute('aria-label', attivo ? 'Spegni musica ed effetti' : 'Accendi musica ed effetti');
+    b.setAttribute('aria-label', attivo ? 'Suoni accesi: tocca per spegnerli' : 'Suoni spenti: tocca per accenderli');
     b.classList.toggle('on', attivo);
+    const t = b.querySelector('.suono-txt'); if (t) t.textContent = attivo ? 'Suoni sì' : 'Suoni no';
   });
 }
+function parti() { avvia(); musica(true); setTimeout(() => sfx('magia'), 200);
+  setTimeout(() => { if (attivo && (!ac || ac.state !== 'running')) dispatchEvent(new CustomEvent('suono-bloccato', { detail: ac ? ac.state : 'assente' })); }, 900); }
 export function toggleSuono(forza) {
   attivo = forza ?? !attivo; scrivi(attivo);
-  if (attivo) { avvia(); musica(true); setTimeout(() => sfx('magia'), 200);
-    setTimeout(() => { if (attivo && (!ac || ac.state !== 'running')) dispatchEvent(new CustomEvent('suono-bloccato', { detail: ac ? ac.state : 'assente' })); }, 900); } else { musica(false); try { muto?.pause(); } catch {} }
+  if (attivo) parti(); else { musica(false); try { muto?.pause(); } catch {} }
   aggiornaBtn();
 }
 
-/* chi l'aveva acceso ritrova il suono al primo gesto (i browser non lo permettono prima) */
+/* acceso di default: la musica parte al primo tocco ovunque (i browser vietano l'audio prima di un gesto).
+   Su iPhone serve un evento "touchend"/"click", non basta "pointerdown": li ascoltiamo tutti. */
+const GESTI = ['pointerdown', 'touchend', 'click', 'keydown'];
 export function initSuono() {
-  aggiornaBtn();
+  attivo = leggi(); aggiornaBtn();
+  const primo = (e) => {
+    if (!attivo || e.target.closest?.('[data-suono]')) return;
+    if (!ac || !timer) parti(); else sblocca();
+    if (ac && ac.state === 'running') GESTI.forEach((g) => removeEventListener(g, primo, true));
+  };
+  GESTI.forEach((g) => addEventListener(g, primo, true));
   addEventListener('pointerdown', () => { if (attivo && ac && ac.state !== 'running') sblocca(); }, true);
   document.addEventListener('visibilitychange', () => { if (ac && attivo) document.hidden ? ac.suspend() : ac.resume(); });
-  if (!leggi()) return;
-  const primo = (e) => { if (e.target.closest?.('[data-suono]')) return; removeEventListener('pointerdown', primo, true); removeEventListener('keydown', primo, true); if (!attivo) toggleSuono(true); };
-  addEventListener('pointerdown', primo, true); addEventListener('keydown', primo, true);
 }
