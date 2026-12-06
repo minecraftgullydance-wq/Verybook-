@@ -2,6 +2,7 @@ import { PRODOTTI } from './data.js';
 import { render, ctx, eur, esc, prod, cas, grid, lista, filtra, distraimi, regalo, SPED } from './pages.js';
 import { motore, consiglia, biglietto } from './assistente.js';
 import { art } from './art.js';
+import { sfx, toggleSuono, initSuono } from './suono.js';
 import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot, scatolaScroll, smooth, parallax, microInterazioni, coriandoli } from './fx.js';
 import { checkoutAttivo, creaCheckout } from './shop.js';
 
@@ -36,6 +37,7 @@ function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push =
   corrente = u.pathname;
   if (push && !ANTEPRIMA) history.pushState({}, '', u.pathname + u.search);
   toggleBag(false);
+  if (push) sfx('pagina');
   const swap = () => paint(u.pathname);
   if (reduced) return swap();
   if (!morph && push) return tenda(render(u.pathname).title.split(' — ')[0], swap);
@@ -137,9 +139,9 @@ function initBox() {
   };
   main.addEventListener('click', (e) => {
     const p = e.target.closest('[data-pick]'), u = e.target.closest('[data-unpick]');
-    if (p) { const id = p.dataset.pick; if (box.includes(id)) box = box.filter((x) => x !== id); else if (box.length < 3) box.push(id); else toast('La scatola è piena. Come la testa.'); paintBox(); }
+    if (p) { const id = p.dataset.pick; if (box.includes(id)) box = box.filter((x) => x !== id); else if (box.length < 3) { box.push(id); sfx('pop'); } else { sfx('errore'); toast('La scatola è piena. Come la testa.'); } paintBox(); }
     if (u) { box = box.filter((x) => x !== u.dataset.unpick); paintBox(); }
-    if (e.target.closest('[data-boxadd]') && box.length) { bag.push({ box: [...box], nota: $('#biglietto').value.slice(0, 140), q: 1, id: 'box-' + Date.now() }); saveBag(); flyToBag($('.builder-scatola')); toast('Scatola nella borsa.'); box = []; paintBox(); }
+    if (e.target.closest('[data-boxadd]') && box.length) { bag.push({ box: [...box], nota: $('#biglietto').value.slice(0, 140), q: 1, id: 'box-' + Date.now() }); saveBag(); flyToBag($('.builder-scatola')); sfx('borsa'); toast('Scatola nella borsa.'); box = []; paintBox(); }
   });
   paintBox();
 }
@@ -165,7 +167,7 @@ function renderBag() {
     <button class="btn btn-corallo" data-checkout ${checkoutAttivo() || ANTEPRIMA ? '' : 'disabled'}>Vai alla cassa</button>
     <p class="piccolo">${checkoutAttivo() ? 'Pagamento sicuro sul checkout Shopify.' : ANTEPRIMA ? 'Anteprima: cassa dimostrativa, nessun pagamento reale.' : 'Il pagamento si attiva dopo la configurazione di Shopify (credenziali da inserire). Nessun pagamento reale per ora.'}</p>` : '<p class="vuoto">La borsa è vuota. La testa, no.</p>';
 }
-function toggleBag(open) { bagEl.classList.toggle('aperta', open); bagEl.setAttribute('aria-hidden', !open); bagEl.inert = !open; $('#velo').hidden = !open; document.body.classList.toggle('bloccato', open); if (open) bagEl.querySelector('.chiudi').focus(); }
+function toggleBag(open) { if (open !== bagEl.classList.contains('aperta')) sfx(open ? 'apri' : 'chiudi'); bagEl.classList.toggle('aperta', open); bagEl.setAttribute('aria-hidden', !open); bagEl.inert = !open; $('#velo').hidden = !open; document.body.classList.toggle('bloccato', open); if (open) bagEl.querySelector('.chiudi').focus(); }
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
 
 /* ---------- eventi globali ---------- */
@@ -173,15 +175,17 @@ document.addEventListener('click', async (e) => {
   const a = e.target.closest('a[href^="/"]');
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target && !a.hasAttribute('download')) {
     e.preventDefault();
-    if (a.dataset.again) { const swap = () => { main.innerHTML = distraimi(a.dataset.again).html; reveal(main); slot(main); };
+    if (a.dataset.again) { sfx('magia'); const swap = () => { main.innerHTML = distraimi(a.dataset.again).html; reveal(main); slot(main); };
       document.startViewTransition && !reduced ? (document.documentElement.dataset.vt = 'lista', document.startViewTransition(swap).finished.finally(() => delete document.documentElement.dataset.vt)) : swap(); return; }
     const morph = a.dataset.morph && a.pathname.startsWith('/reperto') ? a.querySelector('.art') : null;
     return go(a.getAttribute('href'), { x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2, morph });
   }
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.add) { const v = $('input[name="v"]:checked')?.value || ''; const ex = bag.find((i) => i.id === t.dataset.add && (i.v || '') === v); ex ? ex.q++ : bag.push({ id: t.dataset.add, q: 1, v }); saveBag(); flyToBag($('[data-foto]')); toast('Nella borsa. Una cosa tira l\'altra.'); }
+  if (t.hasAttribute('data-suono')) return toggleSuono();
+  if (t.dataset.q || t.dataset.gift || t.matches('.chip') || t.dataset.chiedi || t.dataset.thumb) sfx('tap');
+  if (t.dataset.add) { const v = $('input[name="v"]:checked')?.value || ''; const ex = bag.find((i) => i.id === t.dataset.add && (i.v || '') === v); ex ? ex.q++ : bag.push({ id: t.dataset.add, q: 1, v }); saveBag(); sfx('borsa'); flyToBag($('[data-foto]')); toast('Nella borsa. Una cosa tira l\'altra.'); }
   if (t.dataset.q) { const [id, v, d] = t.dataset.q.split('|'); const it = bag.find((i) => i.id === id && (i.v || '') === v); it.q += +d; if (it.q <= 0) bag = bag.filter((i) => i !== it); saveBag(); }
-  if (t.dataset.fav) { const id = t.dataset.fav; ctx.favs = ctx.favs.includes(id) ? ctx.favs.filter((x) => x !== id) : [...ctx.favs, id]; store.set('lta-favs', ctx.favs);
+  if (t.dataset.fav) { const id = t.dataset.fav; ctx.favs = ctx.favs.includes(id) ? ctx.favs.filter((x) => x !== id) : [...ctx.favs, id]; sfx(ctx.favs.includes(id) ? 'pop' : 'tap'); store.set('lta-favs', ctx.favs);
     document.querySelectorAll(`[data-fav="${id}"]`).forEach((b) => { b.setAttribute('aria-pressed', ctx.favs.includes(id)); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
     toast(ctx.favs.includes(id) ? 'Tra i preferiti.' : 'Tolto dai preferiti.'); }
   if (t.dataset.gift) { giftState.ans.push(t.dataset.gift); giftState.step++; const swap = () => { main.innerHTML = regalo(giftState.step, giftState.ans).html; reveal(main); };
@@ -208,7 +212,7 @@ $('#velo').addEventListener('click', () => toggleBag(false));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleBag(false); toggleAs(false); } });
 if (!store.get('lta-consenso', null)) $('#cookie').hidden = false;
 
-bagEl.inert = true; renderBag();
+bagEl.inert = true; renderBag(); initSuono();
 
 /* ---------- cassa dimostrativa (solo anteprima) ---------- */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,7 +242,7 @@ function initCassa() {
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const bad = [...f.querySelectorAll('input')].filter((i) => !i.checkValidity());
-    if (bad.length) { bad.forEach((i) => i.closest('.campo')?.classList.add('errore')); bad[0].focus(); toast('Controlla i campi evidenziati.'); return; }
+    if (bad.length) { bad.forEach((i) => i.closest('.campo')?.classList.add('errore')); bad[0].focus(); sfx('errore'); toast('Controlla i campi evidenziati.'); return; }
     const b = f.querySelector('.paga'); b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span> Pagamento in corso (simulazione)…';
     await sleep(1700);
     const codice = 'DEMO-' + Math.random().toString(36).slice(2, 7).toUpperCase(), v = (k) => esc(f[k].value.trim());
@@ -250,7 +254,7 @@ function initCassa() {
       <p class="avviso-demo mono" data-in>Nessun addebito e nessun dato salvato: è l'anteprima del negozio.</p>
       <button class="btn btn-corallo" data-svuota data-magnet>Svuota la borsa e torna ai cassetti</button>
     </div></section>`;
-    scrollTo(0, 0); reveal(main); coriandoli();
+    scrollTo(0, 0); reveal(main); coriandoli(); sfx('festa');
   });
   upd();
 }
@@ -259,12 +263,13 @@ function initCassa() {
 const asEl = $('#assistente'), asLog = $('.as-log');
 const storia = [];
 function toggleAs(open) {
-  if (!asEl) return; asEl.classList.toggle('aperta', open); asEl.setAttribute('aria-hidden', !open); asEl.inert = !open;
+  if (!asEl) return; if (open !== asEl.classList.contains('aperta')) sfx(open ? 'apri' : 'chiudi'); asEl.classList.toggle('aperta', open); asEl.setAttribute('aria-hidden', !open); asEl.inert = !open;
   if (open) { if (!asLog.children.length) bolla('testa', 'Ciao! Dimmi per chi cerchi un regalo, quanto vuoi spendere o che umore hai: ti porto al cassetto giusto.'); $('#as-in').focus(); }
 }
 function bolla(chi, testo, prodotti = []) {
   const d = document.createElement('div'); d.className = `bolla ${chi}`;
   const p = document.createElement('p'); d.append(p); asLog.append(d);
+  if (chi === 'testa') sfx('magia');
   if (chi === 'io' || reduced) p.textContent = testo;
   else { let i = 0; const t = setInterval(() => { p.textContent = testo.slice(0, (i += 3)); asLog.scrollTop = asLog.scrollHeight; if (i >= testo.length) { clearInterval(t); mostra(); } }, 16); }
   function mostra() {

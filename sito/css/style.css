@@ -394,3 +394,12 @@ html[data-vt=fade]::view-transition-new(root),html[data-vt=lista]::view-transiti
 @keyframes pacco-via{30%{transform:translateY(8px) scale(1.05,.95)}100%{transform:translate(0,-12px) rotate(-6deg)}}
 .coriandolo{position:fixed;top:0;height:14px;z-index:140;pointer-events:none;border-radius:2px}
 @media(prefers-reduced-motion:reduce){#assistente{transition:none}.pacco,.p-coperchio,.p-nastro{animation:none!important;transform:none!important}}
+/* pulsante suono: quattro barrette che ballano solo quando la musica è accesa */
+.suono-btn{display:inline-grid;place-items:center;min-width:44px;min-height:38px;padding:.3rem .7rem}
+.onde{display:flex;align-items:flex-end;gap:3px;height:16px}
+.onde i{display:block;width:3px;height:4px;background:currentColor;border-radius:2px;transition:height .3s}
+.suono-btn.on{background:var(--ink);color:var(--crema)}
+.suono-btn.on .onde i{animation:onda .9s ease-in-out infinite alternate}
+.suono-btn.on .onde i:nth-child(2){animation-delay:-.3s}.suono-btn.on .onde i:nth-child(3){animation-delay:-.6s}.suono-btn.on .onde i:nth-child(4){animation-delay:-.15s}
+@keyframes onda{from{height:3px}to{height:16px}}
+@media (prefers-reduced-motion:reduce){.suono-btn.on .onde i{animation:none;height:10px}}

@@ -117,12 +117,14 @@ export function flyToBag(src) {
 }
 
 /* ---------- slot machine di Distraimi ---------- */
+import { sfx } from './suono.js';
 export function slot(root) {
   const s = root.querySelector('[data-slot]'); if (!s || reduced) return;
   const a = s.querySelector('.art'), finale = a.innerHTML, card = s.querySelector('.reperto-grande');
   card.classList.add('gira'); let k = 0; const N = 11;
   const step = () => {
-    if (k++ >= N) { a.innerHTML = finale; card.classList.remove('gira'); card.classList.add('atterra'); return; }
+    if (k++ >= N) { a.innerHTML = finale; card.classList.remove('gira'); card.classList.add('atterra'); sfx('pop'); return; }
+    sfx('tick');
     const p = PRODOTTI[(Math.random() * PRODOTTI.length) | 0], c = cas(p.c); a.innerHTML = art(c.glifo, c.colore + '44');
     setTimeout(step, 40 + k * k * 2.2);
   };
