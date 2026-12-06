@@ -2,7 +2,7 @@
 import { CASSETTI, PRODOTTI, DISTRAZIONI, GIFT_Q, ARTICOLI, INFO } from './data.js';
 import { art } from './art.js';
 
-export const ctx = { favs: [] };
+export const ctx = { favs: [], bag: [], demo: false };
 export const eur = (n) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const cas = (id) => CASSETTI.find((c) => c.id === id);
@@ -56,6 +56,7 @@ export function render(path) {
     case 'chi-siamo': return chiSiamo();
     case 'diario': return b ? articolo(b) : diario();
     case 'info': return INFO[b] ? info(b) : nf();
+    case 'cassa': return cassa();
     case 'preferiti': return { title: 'Preferiti', desc: 'I tuoi preferiti.', noindex: true, html: sezione(`${head('La tua lista', 'Preferiti', 'Da lasciare in giro, così qualcuno capisce l\'antifona.')}<div id="lista-fav"></div>`) };
     default: return nf();
   }
@@ -189,7 +190,7 @@ function scatole() {
   return { title: 'Scatole regalo — Componi la tua', desc: 'Scegli tre oggetti, li mettiamo in scatola con un biglietto.', html: sezione(`${head('Scatole regalo', 'Componi la <em>scatola</em>', 'Scegli fino a 3 reperti. Scrivi il biglietto. Al resto pensiamo noi.')}
     <div class="builder">
       <div class="builder-scatola" aria-live="polite"><div class="slots" id="slots">${[0, 1, 2].map((i) => `<div class="slot-box" data-slotbox="${i}"><span>${i + 1}</span></div>`).join('')}</div>
-        <label for="biglietto" class="mono">Biglietto (max 140)</label><textarea id="biglietto" maxlength="140" rows="3" placeholder="Non ti serve. Ma lo vuoi."></textarea>
+        <label for="biglietto" class="mono">Biglietto (max 140)</label><textarea id="biglietto" maxlength="140" rows="3" placeholder="Non ti serve. Ma lo vuoi."></textarea><button type="button" class="btn btn-linea mini-btn" data-scrivi="#biglietto" data-max="140" hidden>✦ Scrivilo tu per me</button>
         <p class="tot">Totale <b id="box-tot">${eur(0)}</b></p><p class="piccolo">Confezione: prezzo da definire [DA COMPLETARE].</p>
         <button class="btn btn-corallo" data-boxadd data-magnet disabled>Metti la scatola nella borsa</button></div>
       <ul class="picker">${PRODOTTI.map((p) => { const c = cas(p.c); return `<li><button class="pick" data-pick="${p.id}" aria-pressed="false">${art(c.glifo, c.colore + '33')}<span>${esc(p.nome)}</span><b>${eur(p.prezzo)}</b></button></li>`; }).join('')}</ul>
@@ -234,3 +235,62 @@ export function nf() { return { title: 'Qui non c\'è niente', desc: '', noindex
 
 export const ROTTE = ['/', '/cassetti', ...CASSETTI.map((c) => `/cassetti/${c.id}`), '/scoperte', '/fuori-traccia', '/fatto-qui', ...PRODOTTI.map((p) => `/reperto/${p.id}`),
   '/distraimi', '/per-una-testa-che', '/scatole', '/chi-siamo', '/diario', ...ARTICOLI.map((a) => `/diario/${a.slug}`), ...Object.keys(INFO).map((k) => `/info/${k}`), '/preferiti'];
+
+/* ---------- cassa (solo dimostrativa nell'anteprima) ---------- */
+export const SPED = { soglia: 50, standard: 5.9, express: 9.9 }; // costi di ESEMPIO, da confermare
+export const rigaPrezzo = (i) => (i.box ? i.box.reduce((s, id) => s + prod(id).prezzo, 0) : prod(i.id).prezzo) * i.q;
+function cassa() {
+  const t = { title: 'Cassa', desc: 'Completa l\'ordine.', noindex: true };
+  if (!ctx.demo) return { ...t, html: sezione(`${head('Cassa', 'La cassa apre <em>presto</em>', 'Il pagamento si attiva quando colleghiamo Shopify. Per ora puoi riempire la borsa e tornare a trovarci.')}<a class="btn btn-corallo" href="/cassetti">Torna ai cassetti</a>`) };
+  if (!ctx.bag.length) return { ...t, html: sezione(`${head('Cassa', 'La borsa è <em>vuota</em>', 'Prima i reperti, poi la cassa.')}<a class="btn btn-corallo" href="/cassetti">Apri i cassetti</a>`) };
+  const sub = ctx.bag.reduce((x, i) => x + rigaPrezzo(i), 0);
+  const righe = ctx.bag.map((i) => { const nome = i.box ? `Scatola regalo (${i.box.length})` : prod(i.id).nome, c = i.box ? cas('carta') : cas(prod(i.id).c);
+    return `<li><span class="mini" style="--col:${c.colore}">${art(c.glifo, c.colore + '33')}<b>${i.q}</b></span><span>${esc(nome)}${i.v ? `<small>${esc(i.v)}</small>` : ''}</span><b>${eur(rigaPrezzo(i))}</b></li>`; }).join('');
+  const campo = (id, lab, attr = '', w = '') => `<label class="campo ${w}"><span>${lab}</span><input id="${id}" name="${id}" ${attr}></label>`;
+  return { ...t, html: `<section class="blocco cassa"><div class="wrap">
+    <p class="avviso-demo mono" data-in>⚠ Anteprima dimostrativa · nessun pagamento reale · i dati non vengono salvati né inviati · usa dati di fantasia</p>
+    ${head('Cassa', 'Ultimo <em>passo</em>', 'Quattro tappe e il pacco parte. (Per finta, per ora.)')}
+    <ol class="tappe" aria-hidden="true"><li class="on">Contatti</li><li>Indirizzo</li><li>Spedizione</li><li>Pagamento</li></ol>
+    <div class="cassa-grid">
+      <form class="cassa-form" data-cassa novalidate>
+        <fieldset data-tappa="0" data-in><legend><i>1</i> Contatti</legend>
+          ${campo('email', 'Email', 'type="email" required autocomplete="email" placeholder="nome@esempio.it"', 'w2')}
+          ${campo('tel', 'Telefono per il corriere <small>(facoltativo)</small>', 'type="tel" autocomplete="tel" inputmode="tel"', 'w2')}
+        </fieldset>
+        <fieldset data-tappa="1" data-in><legend><i>2</i> Indirizzo di spedizione</legend>
+          ${campo('nome', 'Nome', 'required autocomplete="given-name"')}${campo('cognome', 'Cognome', 'required autocomplete="family-name"')}
+          ${campo('via', 'Via e numero civico', 'required autocomplete="street-address"', 'w2')}
+          ${campo('cap', 'CAP', 'required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"')}
+          ${campo('citta', 'Città', 'required autocomplete="address-level2"')}
+          ${campo('prov', 'Provincia', 'required maxlength="2" pattern="[A-Za-z]{2}" placeholder="BO" autocomplete="address-level1"')}
+          <label class="campo"><span>Paese</span><input value="Italia" readonly></label>
+        </fieldset>
+        <fieldset data-tappa="2" data-in><legend><i>3</i> Spedizione</legend>
+          <label class="scelta"><input type="radio" name="sped" value="standard" checked><span><b>Standard</b> 3–5 giorni lavorativi</span><em data-costo="standard"></em></label>
+          <label class="scelta"><input type="radio" name="sped" value="express"><span><b>Express</b> 1–2 giorni lavorativi</span><em>${eur(SPED.express)}</em></label>
+          <p class="piccolo">Costi e tempi di esempio, da confermare.</p>
+          <label class="chk"><input type="checkbox" id="regalo-chk"> È un regalo: aggiungi un biglietto scritto a mano</label>
+          <div class="regalo-box" hidden><label class="campo w2"><span>Messaggio (max 200)</span><textarea id="msg-regalo" maxlength="200" rows="3"></textarea></label>
+            <button type="button" class="btn btn-linea mini-btn" data-scrivi="#msg-regalo" data-max="200" hidden>✦ Scrivilo tu per me</button></div>
+        </fieldset>
+        <fieldset data-tappa="3" data-in><legend><i>4</i> Pagamento</legend>
+          <div class="metodi" role="radiogroup" aria-label="Metodo di pagamento">
+            ${[['carta', 'Carta'], ['paypal', 'PayPal'], ['wallet', 'Apple Pay / Google Pay'], ['satispay', 'Satispay']].map(([v, l], i) => `<label class="scelta corta"><input type="radio" name="metodo" value="${v}" ${i ? '' : 'checked'}><span>${l}</span></label>`).join('')}
+          </div>
+          <div class="carta-demo" data-metodo="carta">
+            <div class="carta-viva" aria-hidden="true"><div class="cv-f"><span class="chip"></span><span class="cv-num">4242 4242 4242 4242</span><span class="cv-nome" data-cvnome>NOME COGNOME</span><span class="cv-exp">12/34</span><span class="cv-logo">TEST</span></div><div class="cv-r"><span class="banda"></span><span class="cvc">123</span></div></div>
+            <div class="campi-carta">
+              ${campo('cc', 'Numero carta', 'value="4242 4242 4242 4242" readonly aria-describedby="nota-carta"', 'w2')}
+              ${campo('exp', 'Scadenza', 'value="12/34" readonly')}${campo('cvc', 'CVC', 'value="123" readonly data-cvc')}
+            </div>
+            <p class="piccolo" id="nota-carta">🔒 Carta di prova bloccata: qui non si possono inserire carte vere. Sul sito vero i dati della carta li raccoglie il modulo sicuro di Shopify Payments e non passano mai dal nostro sito.</p>
+          </div>
+          <p class="piccolo altro-metodo" hidden>Sul sito vero verrai portato alla pagina sicura del metodo scelto. Si attiva con Shopify.</p>
+        </fieldset>
+        <button class="btn btn-corallo paga" data-magnet>Paga <span data-tot></span> <small>(simulazione)</small></button>
+      </form>
+      <aside class="riepilogo" data-in><h2 class="h3">Il tuo ordine</h2><ul>${righe}</ul>
+        <dl><dt>Subtotale</dt><dd>${eur(sub)}</dd><dt>Spedizione</dt><dd data-sped></dd><dt class="tot">Totale <small>IVA inclusa</small></dt><dd class="tot" data-tot></dd></dl>
+      </aside>
+    </div></div></section>` };
+}

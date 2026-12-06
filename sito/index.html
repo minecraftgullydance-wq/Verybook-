@@ -58,6 +58,18 @@
   <p><b>Biscotti?</b> Usiamo solo cookie tecnici. Statistiche e marketing solo se dici sì. <a href="/info/cookie">Dettagli</a></p>
   <div class="azioni"><button class="btn btn-linea" data-cookie="no">Solo tecnici</button><button class="btn btn-senape" data-cookie="si">Va bene tutto</button></div>
 </div>
+<button class="testa-fab" data-assistente hidden aria-controls="assistente" data-magnet><span aria-hidden="true">✦</span> Chiedi alla Testa</button>
+<aside id="assistente" role="dialog" aria-label="Chiedi alla Testa: assistente" aria-hidden="true" inert>
+  <div class="as-testa"><div><h2>Chiedi alla Testa</h2><p>Assistente AI: consiglia solo prodotti del negozio, ma può sbagliare. Non scrivere dati personali.</p></div><button class="chiudi-as" aria-label="Chiudi l'assistente">✕</button></div>
+  <div class="as-log" aria-live="polite"></div>
+  <div class="as-sugg">
+    <button data-chiedi="Un regalo sotto 15 € per una collega">Regalo sotto 15 €</button>
+    <button data-chiedi="Qualcosa per rilassarmi la sera">Per rilassarmi</button>
+    <button data-chiedi="Un pensierino strano e divertente">Un pensierino strano</button>
+    <button data-chiedi="Una cosa per chi ama i tarocchi">Per chi ama i tarocchi</button>
+  </div>
+  <form class="as-form"><label class="sr-only" for="as-in">La tua domanda</label><input id="as-in" autocomplete="off" maxlength="300" placeholder="Es. regalo per mia mamma, 25 €"><button class="btn btn-corallo">Chiedi</button></form>
+</aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/js/app.js"></script>
 </body>

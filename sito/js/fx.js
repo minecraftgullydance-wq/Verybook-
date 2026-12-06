@@ -189,3 +189,16 @@ export function microInterazioni() {
     const r = b.getBoundingClientRect(); b.style.setProperty('--bx', `${e.clientX - r.left}px`); b.style.setProperty('--by', `${e.clientY - r.top}px`);
   }, { passive: true });
 }
+
+/* ---------- coriandoli (ordine confermato) ---------- */
+export function coriandoli(n = 90) {
+  if (reduced) return;
+  const col = ['#D9A62E', '#E8573C', '#7A2433', '#2B3FD6', '#5C5F2E', '#D4A3A0'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'coriandolo'; s.setAttribute('aria-hidden', 'true');
+    s.style.background = col[i % col.length]; s.style.left = `${Math.random() * 100}vw`; s.style.width = `${6 + Math.random() * 8}px`;
+    document.body.append(s);
+    s.animate([{ transform: 'translate(0,-12vh) rotate(0)' }, { transform: `translate(${(Math.random() - 0.5) * 40}vw,112vh) rotate(${Math.random() * 1440 - 720}deg)` }],
+      { duration: 2300 + Math.random() * 1900, delay: Math.random() * 500, easing: 'cubic-bezier(.25,.55,.45,1)' }).finished.then(() => s.remove());
+  }
+}

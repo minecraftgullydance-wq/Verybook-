@@ -1,6 +1,8 @@
 import { PRODOTTI } from './data.js';
-import { render, ctx, eur, esc, prod, cas, grid, lista, filtra, distraimi, regalo } from './pages.js';
-import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot, scatolaScroll, smooth, parallax, microInterazioni } from './fx.js';
+import { render, ctx, eur, esc, prod, cas, grid, lista, filtra, distraimi, regalo, SPED } from './pages.js';
+import { motore, consiglia, biglietto } from './assistente.js';
+import { art } from './art.js';
+import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot, scatolaScroll, smooth, parallax, microInterazioni, coriandoli } from './fx.js';
 import { checkoutAttivo, creaCheckout } from './shop.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -8,21 +10,24 @@ const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)
 // Anteprima (claude.ai): niente cambi di URL, si naviga solo dentro la pagina.
 const ANTEPRIMA = document.documentElement.hasAttribute('data-anteprima');
 let corrente = ANTEPRIMA ? '/' : location.pathname;
-let bag = store.get('lta-bag', []).filter((i) => i.box || prod(i.id)); ctx.favs = store.get('lta-favs', []);
+let bag = store.get('lta-bag', []).filter((i) => i.box || prod(i.id)); ctx.favs = store.get('lta-favs', []); ctx.demo = ANTEPRIMA;
+let aiOk = false;
 let head = null, cleanup = [], giftState = { step: 0, ans: [] }, box = [];
 const main = $('#main');
 
 /* ---------- router (History API) ---------- */
 function paint(path, first) {
   cleanup.forEach((f) => f()); cleanup = []; head?.dispose(); head = null;
+  ctx.bag = bag;
   const r = render(path);
   main.innerHTML = r.html;
+  if (aiOk) main.querySelectorAll('[data-scrivi]').forEach((b) => (b.hidden = false));
   document.title = `${r.title.includes('La Testa Altrove') ? r.title : r.title + ' · La Testa Altrove'}`;
   $('meta[name=description]').setAttribute('content', r.desc || '');
   document.querySelectorAll('[data-nav]').forEach((l) => l.setAttribute('aria-current', path.startsWith('/' + l.dataset.nav) ? 'page' : 'false'));
   if (!first) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   const seg = path.split('/')[1] || '';
-  ({ '': initHome, cassetti: initShop, scoperte: initShop, 'fuori-traccia': initShop, 'fatto-qui': initShop, distraimi: () => slot(main), preferiti: initFav, scatole: initBox, 'per-una-testa-che': () => { giftState = { step: 0, ans: [] }; } })[seg]?.();
+  ({ '': initHome, cassetti: initShop, scoperte: initShop, 'fuori-traccia': initShop, 'fatto-qui': initShop, distraimi: () => slot(main), preferiti: initFav, scatole: initBox, cassa: initCassa, 'per-una-testa-che': () => { giftState = { step: 0, ans: [] }; } })[seg]?.();
   reveal(main); parallax(main);
 }
 function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push = true } = {}) {
@@ -157,8 +162,8 @@ function renderBag() {
     <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="${Math.min(tot, 50).toFixed(0)}" aria-label="Verso la spedizione gratuita"><i style="width:${pct}%"></i></div>
     <p class="mono ship">${manca ? `Ti mancano ${eur(manca)} per la spedizione gratuita.` : 'Spedizione gratuita. Brav* tu.'}</p>
     ${sugg ? `<p class="sugg">Una cosa tira l'altra: <a href="/reperto/${sugg.id}">${esc(sugg.nome)}</a> (${eur(sugg.prezzo)})</p>` : ''}
-    <button class="btn btn-corallo" data-checkout ${checkoutAttivo() ? '' : 'disabled'}>Vai al pagamento</button>
-    <p class="piccolo">${checkoutAttivo() ? 'Pagamento sicuro sul checkout Shopify.' : 'Il pagamento si attiva dopo la configurazione di Shopify (credenziali da inserire). Nessun pagamento reale per ora.'}</p>` : '<p class="vuoto">La borsa è vuota. La testa, no.</p>';
+    <button class="btn btn-corallo" data-checkout ${checkoutAttivo() || ANTEPRIMA ? '' : 'disabled'}>Vai alla cassa</button>
+    <p class="piccolo">${checkoutAttivo() ? 'Pagamento sicuro sul checkout Shopify.' : ANTEPRIMA ? 'Anteprima: cassa dimostrativa, nessun pagamento reale.' : 'Il pagamento si attiva dopo la configurazione di Shopify (credenziali da inserire). Nessun pagamento reale per ora.'}</p>` : '<p class="vuoto">La borsa è vuota. La testa, no.</p>';
 }
 function toggleBag(open) { bagEl.classList.toggle('aperta', open); bagEl.setAttribute('aria-hidden', !open); bagEl.inert = !open; $('#velo').hidden = !open; document.body.classList.toggle('bloccato', open); if (open) bagEl.querySelector('.chiudi').focus(); }
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -183,6 +188,12 @@ document.addEventListener('click', async (e) => {
     document.startViewTransition && !reduced ? (document.documentElement.dataset.vt = 'lista', document.startViewTransition(swap).finished.finally(() => delete document.documentElement.dataset.vt)) : swap(); }
   if (t.hasAttribute('data-restart')) { giftState = { step: 0, ans: [] }; main.innerHTML = regalo().html; reveal(main); }
   if (t.hasAttribute('data-share')) { const d = { title: document.title, url: location.href }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(location.href); toast('Link copiato.'); } } catch {} }
+  if (t.hasAttribute('data-checkout') && !checkoutAttivo() && ANTEPRIMA) { toggleBag(false); go('/cassa'); }
+  if (t.hasAttribute('data-svuota')) { bag = []; saveBag(); go('/cassetti'); }
+  if (t.hasAttribute('data-scrivi')) apriScrivi(t);
+  if (t.hasAttribute('data-assistente')) toggleAs(true);
+  if (t.matches('.chiudi-as')) toggleAs(false);
+  if (t.dataset.chiedi) chiedi(t.dataset.chiedi);
   if (t.hasAttribute('data-checkout') && checkoutAttivo()) { try { location.href = await creaCheckout(bag.flatMap((i) => (i.box ? i.box.map((id) => ({ variantId: prod(id).variantId, q: i.q })) : [{ variantId: prod(i.id).variantId, q: i.q }]))); } catch (err) { toast(err.message); } }
   if (t.dataset.thumb) { const im = $('.foto-img'); im.animate([{ opacity: .2, scale: '.97' }, { opacity: 1, scale: '1' }], { duration: 450, easing: 'ease-out' }); im.src = t.dataset.thumb; t.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === t)); }
   if (t.matches('[data-openbag]')) toggleBag(true);
@@ -194,10 +205,104 @@ document.addEventListener('submit', (e) => {
   if (e.target.matches('[data-contact]')) { e.preventDefault(); e.target.querySelector('[role=status]').textContent = 'Prototipo: messaggio non inviato. Il modulo si collega in produzione.'; }
 });
 $('#velo').addEventListener('click', () => toggleBag(false));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleBag(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleBag(false); toggleAs(false); } });
 if (!store.get('lta-consenso', null)) $('#cookie').hidden = false;
 
 bagEl.inert = true; renderBag();
+
+/* ---------- cassa dimostrativa (solo anteprima) ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function initCassa() {
+  const f = $('[data-cassa]'); if (!f) return;
+  const sub = bag.reduce((s, i) => s + prezzoRiga(i), 0);
+  const upd = () => {
+    const sp = f.sped.value === 'express' ? SPED.express : sub >= SPED.soglia ? 0 : SPED.standard;
+    $('[data-sped]').textContent = sp ? eur(sp) : 'Gratis'; $('[data-costo=standard]').textContent = sub >= SPED.soglia ? 'Gratis' : eur(SPED.standard);
+    document.querySelectorAll('[data-tot]').forEach((e) => e.animate([{ opacity: .3, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], 350) && (e.textContent = eur(sub + sp)));
+  };
+  const tappe = [...document.querySelectorAll('.tappe li')];
+  const setTappa = (k) => tappe.forEach((li, i) => { li.classList.toggle('on', i <= k); li.classList.toggle('ora', i === k); });
+  f.addEventListener('focusin', (e) => { const t = e.target.closest('[data-tappa]'); if (t) setTappa(+t.dataset.tappa); });
+  f.addEventListener('change', (e) => {
+    if (e.target.name === 'sped') upd();
+    if (e.target.id === 'regalo-chk') { const b = $('.regalo-box'); b.hidden = !e.target.checked; if (e.target.checked) b.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 400); }
+    if (e.target.name === 'metodo') { const c = e.target.value === 'carta'; $('.carta-demo').hidden = !c; $('.altro-metodo').hidden = c; }
+  });
+  f.addEventListener('input', (e) => {
+    const c = e.target.closest('.campo'); c?.classList.remove('errore');
+    if (e.target.id === 'nome' || e.target.id === 'cognome') $('[data-cvnome]').textContent = (`${f.nome.value} ${f.cognome.value}`.trim() || 'Nome Cognome').toUpperCase();
+    if (e.target.id === 'prov') e.target.value = e.target.value.toUpperCase();
+  });
+  const cvc = $('[data-cvc]'), cv = $('.carta-viva');
+  cvc.addEventListener('focus', () => cv.classList.add('gira')); cvc.addEventListener('blur', () => cv.classList.remove('gira'));
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bad = [...f.querySelectorAll('input')].filter((i) => !i.checkValidity());
+    if (bad.length) { bad.forEach((i) => i.closest('.campo')?.classList.add('errore')); bad[0].focus(); toast('Controlla i campi evidenziati.'); return; }
+    const b = f.querySelector('.paga'); b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span> Pagamento in corso (simulazione)…';
+    await sleep(1700);
+    const codice = 'DEMO-' + Math.random().toString(36).slice(2, 7).toUpperCase(), v = (k) => esc(f[k].value.trim());
+    main.innerHTML = `<section class="blocco conferma"><div class="wrap centro">
+      <div class="pacco" aria-hidden="true"><span class="p-corpo"></span><span class="p-coperchio"></span><span class="p-nastro"></span></div>
+      <p class="mono" data-in>Ordine ${codice} · simulazione</p>
+      <h1 class="h2" data-split>Grazie, <em>${v('nome')}</em>. Il pacco è pronto a partire.</h1>
+      <p class="lead" data-in>Sul sito vero riceveresti la conferma a <b>${v('email')}</b> e il pacco andrebbe a: ${v('via')}, ${v('cap')} ${v('citta')} (${v('prov')}).</p>
+      <p class="avviso-demo mono" data-in>Nessun addebito e nessun dato salvato: è l'anteprima del negozio.</p>
+      <button class="btn btn-corallo" data-svuota data-magnet>Svuota la borsa e torna ai cassetti</button>
+    </div></section>`;
+    scrollTo(0, 0); reveal(main); coriandoli();
+  });
+  upd();
+}
+
+/* ---------- assistente AI ---------- */
+const asEl = $('#assistente'), asLog = $('.as-log');
+const storia = [];
+function toggleAs(open) {
+  if (!asEl) return; asEl.classList.toggle('aperta', open); asEl.setAttribute('aria-hidden', !open); asEl.inert = !open;
+  if (open) { if (!asLog.children.length) bolla('testa', 'Ciao! Dimmi per chi cerchi un regalo, quanto vuoi spendere o che umore hai: ti porto al cassetto giusto.'); $('#as-in').focus(); }
+}
+function bolla(chi, testo, prodotti = []) {
+  const d = document.createElement('div'); d.className = `bolla ${chi}`;
+  const p = document.createElement('p'); d.append(p); asLog.append(d);
+  if (chi === 'io' || reduced) p.textContent = testo;
+  else { let i = 0; const t = setInterval(() => { p.textContent = testo.slice(0, (i += 3)); asLog.scrollTop = asLog.scrollHeight; if (i >= testo.length) { clearInterval(t); mostra(); } }, 16); }
+  function mostra() {
+    if (!prodotti.length) return;
+    const ul = document.createElement('ul'); ul.className = 'as-prodotti';
+    ul.innerHTML = prodotti.map((id, k) => { const x = prod(id), c = cas(x.c); return `<li style="--k:${k}"><a href="/reperto/${x.id}"><span class="mini" style="--col:${c.colore}">${art(c.glifo, c.colore + '33')}</span><span><small>${esc(x.marchio)}</small>${esc(x.nome)}</span><b>${eur(x.prezzo)}</b></a></li>`; }).join('');
+    d.append(ul); asLog.scrollTop = asLog.scrollHeight;
+  }
+  if (chi === 'io' || reduced) mostra();
+  asLog.scrollTop = asLog.scrollHeight; return d;
+}
+async function chiedi(q) {
+  q = q.trim(); if (!q) return;
+  bolla('io', q); storia.push({ chi: 'io', testo: q });
+  const att = document.createElement('div'); att.className = 'bolla testa pensa'; att.innerHTML = '<span></span><span></span><span></span>'; asLog.append(att);
+  try { const r = await consiglia(q, storia); att.remove(); bolla('testa', r.testo, r.prodotti); storia.push({ chi: 'testa', testo: r.testo }); }
+  catch { att.remove(); bolla('testa', 'La testa è davvero altrove in questo momento. Riprova tra poco.'); }
+}
+$('.as-form')?.addEventListener('submit', (e) => { e.preventDefault(); const i = $('#as-in'); chiedi(i.value); i.value = ''; });
+function apriScrivi(btn) {
+  const nx = btn.nextElementSibling; if (nx?.classList.contains('scrivi-form')) { nx.remove(); return; }
+  const f = document.createElement('div'); f.className = 'scrivi-form';
+  f.innerHTML = `<label class="campo"><span>Per chi</span><input data-k="perChi" placeholder="mia sorella, un collega…"></label>
+    <label class="campo"><span>Occasione</span><select data-k="occasione">${['Compleanno', 'Natale', 'Per dire grazie', 'Così, per niente', 'Anniversario', 'Scusa'].map((o) => `<option>${o}</option>`).join('')}</select></label>
+    <label class="campo"><span>Tono</span><select data-k="tono">${['Affettuoso', 'Spiritoso', 'Poetico', 'Sobrio'].map((o) => `<option>${o}</option>`).join('')}</select></label>
+    <button type="button" class="btn btn-corallo mini-btn" data-vai>Scrivi</button>`;
+  btn.after(f); f.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 350);
+  f.querySelector('[data-vai]').addEventListener('click', async (e) => {
+    const go = e.currentTarget, ta = $(btn.dataset.scrivi), k = (n) => f.querySelector(`[data-k=${n}]`).value;
+    go.disabled = true; go.textContent = 'Sto scrivendo…';
+    try {
+      const t = await biglietto({ perChi: k('perChi'), occasione: k('occasione'), tono: k('tono'), max: +btn.dataset.max || 140, oggetti: (corrente === '/scatole' ? box : bag.flatMap((i) => i.box || [i.id])).map((id) => prod(id).nome) });
+      ta.value = ''; for (let i = 0; i <= t.length; i += 2) { ta.value = t.slice(0, i); await sleep(reduced ? 0 : 14); } ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      f.remove();
+    } catch { toast('Il biglietto non è venuto. Riprova.'); go.disabled = false; go.textContent = 'Scrivi'; }
+  });
+}
+motore().then((m) => { if (!m) return; aiOk = true; document.querySelectorAll('[data-assistente],[data-scrivi]').forEach((b) => (b.hidden = false)); });
 cursor(); magnetsAndTilt(); smooth(); microInterazioni();
 const first = corrente;
 if (first === '/') { main.innerHTML = ''; await intro(); }
