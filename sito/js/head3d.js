@@ -13,6 +13,7 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x5e1a27, 1.0));
   const key = new THREE.DirectionalLight(0xfff4e0, 1.9); key.position.set(-4, 5, 5); scene.add(key);
+  const fill = new THREE.PointLight(0xd9a62e, 6, 12); fill.position.set(3, -1, 4); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xd4a3a0, 1.2); rim.position.set(5, 1, -4); scene.add(rim);
 
   const gesso = new THREE.MeshStandardMaterial({ color: 0xf3ead7, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
@@ -40,13 +41,26 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
   const mk = {
     fumi:   (c) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.6, 24), new THREE.MeshStandardMaterial({ color: 0xf7e7b0 })));
                      const f = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 12), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .6 })); f.position.y = .42; g.add(f); return g; },
-    te:     (c) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.24, 0.42, 24), new THREE.MeshStandardMaterial({ color: c })));
-                     const h = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16), new THREE.MeshStandardMaterial({ color: c })); h.position.x = .38; g.add(h); return g; },
-    casa:   (c) => new THREE.Mesh(new THREE.LatheGeometry([[.15,0],[.35,.1],[.4,.4],[.22,.7],[.2,.85]].map(p => new THREE.Vector2(...p)), 24), new THREE.MeshStandardMaterial({ color: c, roughness: .5 })),
+    te:     (c) => { // tazza tornita smaltata con piattino
+      const g = new THREE.Group(), smalto = new THREE.MeshPhysicalMaterial({ color: 0x7c8040, roughness: .25, clearcoat: 1, clearcoatRoughness: .15, side: THREE.DoubleSide });
+      const prof = [[0,0],[.2,0],[.24,.03],[.3,.12],[.36,.3],[.39,.48],[.37,.5],[.33,.32],[.27,.14],[.18,.06],[0,.06]].map((p) => new THREE.Vector2(...p));
+      g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), smalto));
+      const ansa = new THREE.Mesh(new THREE.TorusGeometry(.12, .03, 12, 32, Math.PI * 1.3), smalto); ansa.position.set(.38, .3, 0); ansa.rotation.z = -Math.PI * .65; g.add(ansa);
+      const piatto = new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.5,0],[.56,.05],[.54,.06],[.45,.02],[0,.02]].map((p) => new THREE.Vector2(...p)), 48), new THREE.MeshPhysicalMaterial({ color: 0xf3ead7, roughness: .3, clearcoat: .8 }));
+      piatto.position.y = -.03; g.add(piatto); g.position.y = -.25; const w = new THREE.Group(); w.add(g); return w; },
+    casa:   (c) => { // vaso a goccia rosa antico, collo stretto, bordo a labbro
+      const prof = [[0,0],[.16,0],[.3,.12],[.38,.32],[.34,.55],[.18,.78],[.12,.9],[.15,1],[.13,1.01],[.1,.92],[0,.92]].map((p) => new THREE.Vector2(...p));
+      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), new THREE.MeshPhysicalMaterial({ color: 0xd4a3a0, roughness: .45, clearcoat: .6, clearcoatRoughness: .3, side: THREE.DoubleSide }));
+      m.position.y = -.5; const w = new THREE.Group(); w.add(m); w.scale.setScalar(.85); return w; },
     carta:  (c) => new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.52, 0.05), new THREE.MeshStandardMaterial({ color: 0xf7e7b0 })),
     pelle:  (c) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.32, 24), new THREE.MeshStandardMaterial({ color: 0xf3ead7 })));
                      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.1, 24), new THREE.MeshStandardMaterial({ color: c })); l.position.y = .2; g.add(l); return g; },
-    bijoux: (c) => new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.08, 12, 32), new THREE.MeshStandardMaterial({ color: c, metalness: .7, roughness: .3 })),
+    bijoux: (c) => { // anello in ottone con pietra blu sfaccettata
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(.3, .055, 20, 64), new THREE.MeshStandardMaterial({ color: 0xd9a62e, metalness: 1, roughness: .22 })));
+      const castone = new THREE.Mesh(new THREE.CylinderGeometry(.11, .08, .08, 6), new THREE.MeshStandardMaterial({ color: 0xd9a62e, metalness: 1, roughness: .25 })); castone.position.y = .35; g.add(castone);
+      const pietra = new THREE.Mesh(new THREE.OctahedronGeometry(.12, 0), new THREE.MeshPhysicalMaterial({ color: 0x2b3fd6, metalness: 0, roughness: .05, clearcoat: 1, emissive: 0x0a1050, flatShading: true }));
+      pietra.position.y = .44; pietra.scale.y = .8; g.add(pietra); return g; },
   };
   const objs = items.map((it, i) => {
     const m = (mk[it.id] || mk.carta)(new THREE.Color(it.colore));
@@ -62,7 +76,7 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   let calotta = null;
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
-  const load = (n) => gl.loadAsync(`modelli/${n}.glb`).then((g) => g.scene);
+  const load = (n) => gl.loadAsync(`/modelli/${n}.glb`).then((g) => g.scene);
   (async () => {
     try {
       const [busto, dome] = await Promise.all([load('busto'), load('calotta')]);
@@ -133,7 +147,7 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
       o.position.lerp(u.home, u.drag ? 4 * dt : 1);
       if (u.drag && o.position.distanceTo(u.home) < .05) u.drag = 0;
       o.rotation.y += dt * .6; o.rotation.x = Math.sin(t + u.phase) * .3;
-      o.scale.setScalar(o === hover ? 1.25 : 1);
+      { const k = o === hover || o === drag ? 1.3 : 1; o.scale.setScalar(o.scale.x + (k - o.scale.x) * 8 * dt); }
     }
     renderer.render(scene, camera);
   }

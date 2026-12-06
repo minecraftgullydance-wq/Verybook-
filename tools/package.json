@@ -1,3 +1,20 @@
-{ "name": "lta-tools", "private": true, "type": "module",
-  "scripts": { "modelli": "node stl-to-glb.mjs" },
-  "dependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "@gltf-transform/functions": "^4", "meshoptimizer": "^0.22" } }
+{
+  "name": "lta-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "modelli": "node stl-to-glb.mjs",
+    "build": "node prerender.mjs",
+    "dev": "node serve.mjs ../sito 8080",
+    "anteprima": "node serve.mjs ../dist 8080"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4",
+    "@gltf-transform/extensions": "^4",
+    "@gltf-transform/functions": "^4",
+    "meshoptimizer": "^0.22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

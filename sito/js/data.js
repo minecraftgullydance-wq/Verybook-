@@ -4,7 +4,7 @@ export const CASSETTI = [
   { id:'te',       nome:'Tè & Botaniche',   sub:'tisane, spezie, foglie',      colore:'#5C5F2E', glifo:'tazza' },
   { id:'casa',     nome:'Ceramiche & Casa', sub:'oggetti da tenere in vista',  colore:'#D4A3A0', glifo:'vaso' },
   { id:'carta',    nome:'Carta & Penna',    sub:'cartoleria, stampe, cartoline', colore:'#D9A62E', glifo:'carta' },
-  { id:'pelle',    nome:'Pelle & Bagno',    sub:'cosmetica indipendente',      colore:'#E8573C', glifo:'barattolo' },
+  { id:'pelle',    nome:'Pelle & Bagno',    sub:'cosmetica indipendente',      colore:'#B53C25', glifo:'barattolo' },
   { id:'bijoux',   nome:'Bijoux & Tasche',  sub:'piccoli accessori',           colore:'#2B3FD6', glifo:'anello' },
 ];
 export const PRODOTTI = [
@@ -39,3 +39,33 @@ export const GIFT_Q = [
   { q:'Cosa ha sempre in tasca?', o:[['Un oggetto inutile','bijoux'],['Un biglietto scritto a metà','carta'],['Qualcosa da annusare','fumi']] },
   { q:'Quanto spendi?', o:[['Fino a 15 €','15'],['15–30 €','30'],['Oltre','99']] },
 ];
+
+// Diario: testi editoriali in bozza (nessun fatto aziendale inventato).
+export const ARTICOLI = [
+  { slug:'elogio-delle-cose-inutili', titolo:'Elogio delle cose inutili', occhiello:'Filosofia da cassetto', data:'2026-12-01',
+    estratto:'Una candela non risolve niente. Ed è proprio questo il punto.',
+    corpo:['Ci sono oggetti che servono a qualcosa e oggetti che servono a qualcuno. I secondi sono quelli che teniamo.',
+      'Una tazza con una frase stupida, una cartolina mai spedita, un barattolo che profuma di domenica: non migliorano la produttività. Migliorano le giornate, che è un\'altra cosa.',
+      'In questo negozio scegliamo così: se un oggetto ci fa fermare, sorridere o perdere il filo per un attimo, ha già fatto il suo lavoro.'], prodotti:['p01','p04','p06'] },
+  { slug:'come-scegliere-un-te', titolo:'Come scegliere un tè (senza diventare esperti)', occhiello:'Guide brevi', data:'2026-11-20',
+    estratto:'Tre domande, zero snobismo. Il resto lo fa l\'acqua calda.',
+    corpo:['Prima domanda: quando lo bevi? La mattina vuole un nero deciso, il pomeriggio un verde o un bianco, la sera una tisana senza teina.',
+      'Seconda: lo vuoi da solo o in compagnia di qualcosa? Gli agrumi stanno bene coi dolci, le spezie col freddo.',
+      'Terza: quanta pazienza hai? Le foglie intere chiedono qualche minuto in più. Ripagano.'], prodotti:['p02','p09','p03'] },
+  { slug:'regali-per-chi-ha-gia-tutto', titolo:'Regali per chi ha già tutto', occhiello:'Idee regalo', data:'2026-11-05',
+    estratto:'Ha già tutto. Tranne questo, probabilmente.',
+    corpo:['Chi ha già tutto non ha bisogno di niente. Per questo bisogna regalargli qualcosa che non sapeva di volere.',
+      'Funzionano gli oggetti piccoli con una storia, quelli che si notano dopo: un anello strano, un taccuino per le idee a metà, una candela con un nome assurdo.',
+      'E se proprio non sai, c\'è il pulsante blu. Distraimi. Non giudica.'], prodotti:['p06','p10','p08'] },
+];
+
+// Pagine informative: struttura pronta, dati legali DA COMPLETARE dal negozio (non inventati).
+export const INFO = {
+  spedizioni:{ titolo:'Spedizioni', testo:['Tempi e costi di spedizione: [DA COMPLETARE].','Soglia di spedizione gratuita usata nel prototipo: 50 € (da confermare).','Corriere e tracciamento: [DA COMPLETARE].'] },
+  resi:{ titolo:'Resi e rimborsi', testo:['Diritto di recesso: 14 giorni dalla consegna per legge (Codice del Consumo, art. 52).','Modalità di reso e costi: [DA COMPLETARE].'] },
+  pagamenti:{ titolo:'Pagamenti', testo:['I pagamenti saranno gestiti dal checkout sicuro del provider e-commerce (proposto: Shopify). Nessun dato di carta passa dal sito.','Metodi accettati: [DA COMPLETARE dopo l\'attivazione].'] },
+  privacy:{ titolo:'Privacy', testo:['Titolare del trattamento: [DA COMPLETARE: ragione sociale, indirizzo, P.IVA, email].','Il testo completo va redatto o verificato da un consulente.'] },
+  cookie:{ titolo:'Cookie', testo:['Il sito usa solo cookie tecnici di default. Statistiche e marketing si attivano solo col tuo consenso (banner).','Elenco cookie e fornitori: [DA COMPLETARE all\'attivazione degli strumenti].'] },
+  condizioni:{ titolo:'Condizioni di vendita', testo:['Venditore: [DA COMPLETARE].','Testo completo delle condizioni: [DA COMPLETARE con consulente].'] },
+  contatti:{ titolo:'Contatti', testo:['Email, telefono, indirizzo e orari: [DA COMPLETARE].'] },
+};

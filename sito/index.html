@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Testa Altrove — Oggetti per menti curiose</title>
+<meta name="description" content="Concept store italiano: oggetti per menti curiose. Non tutto ha un senso. Per fortuna.">
+<meta name="theme-color" content="#5E1A27">
+<meta property="og:type" content="website"><meta property="og:site_name" content="La Testa Altrove"><meta property="og:locale" content="it_IT">
+<!--SEO-->
+<link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/js/app.js">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="testata">
+  <a class="marchio" href="/" aria-label="La Testa Altrove — home">La testa <em>altrove</em></a>
+  <nav class="menu" aria-label="Principale">
+    <a href="/cassetti" data-nav="cassetti">Cassetti</a>
+    <a href="/scoperte" data-nav="scoperte">Scoperte</a>
+    <a href="/fuori-traccia" data-nav="fuori-traccia">Fuori traccia</a>
+    <a href="/fatto-qui" data-nav="fatto-qui">Fatto qui</a>
+    <a href="/scatole" data-nav="scatole">Scatole</a>
+    <a href="/per-una-testa-che" data-nav="per-una-testa-che">Regali</a>
+    <a href="/diario" data-nav="diario">Diario</a>
+    <a href="/chi-siamo" data-nav="chi-siamo">Chi siamo</a>
+  </nav>
+  <a class="icona" href="/preferiti" aria-label="Preferiti">♥</a>
+  <button class="icona borsa-btn" data-openbag aria-label="Apri la borsa">Borsa <b data-bagcount>0</b></button>
+</header>
+
+<main id="main" tabindex="-1"><!--MAIN--></main>
+
+<footer class="piede">
+  <p class="piede-grande">Non tutto ha un senso. <em>Per fortuna.</em></p>
+  <nav aria-label="Informazioni"><a href="/info/spedizioni">Spedizioni</a><a href="/info/resi">Resi</a><a href="/info/pagamenti">Pagamenti</a><a href="/info/privacy">Privacy</a><a href="/info/cookie">Cookie</a><a href="/info/condizioni">Condizioni di vendita</a><a href="/info/contatti">Contatti</a></nav>
+  <p class="piccolo">La Testa Altrove · [DA COMPLETARE: ragione sociale e P.IVA] · Instagram e Pinterest: [link da inserire]</p>
+</footer>
+
+<a class="distraimi-fab" href="/distraimi" data-magnet data-cursor="↯"><span>Distraimi</span></a>
+<nav class="tabbar" aria-label="Navigazione mobile">
+  <a href="/cassetti" data-nav="cassetti"><span aria-hidden="true">▤</span>Cassetti</a>
+  <a href="/scoperte" data-nav="scoperte"><span aria-hidden="true">✦</span>Scoperte</a>
+  <a href="/distraimi" class="centro-tab"><span aria-hidden="true">↯</span>Distraimi</a>
+  <a href="/preferiti" data-nav="preferiti"><span aria-hidden="true">♥</span>Preferiti</a>
+  <button data-openbag><span aria-hidden="true">◫</span>Borsa <b data-bagcount>0</b></button>
+</nav>
+
+<div id="velo" hidden></div>
+<aside id="borsa" aria-hidden="true" aria-label="La tua borsa" role="dialog">
+  <div class="borsa-testa"><h2>La borsa</h2><button class="chiudi" aria-label="Chiudi">✕</button></div>
+  <div class="borsa-corpo"></div>
+</aside>
+<div id="cookie" class="cookie" role="region" aria-label="Consenso cookie" hidden>
+  <p><b>Biscotti?</b> Usiamo solo cookie tecnici. Statistiche e marketing solo se dici sì. <a href="/info/cookie">Dettagli</a></p>
+  <div class="azioni"><button class="btn btn-linea" data-cookie="no">Solo tecnici</button><button class="btn btn-senape" data-cookie="si">Va bene tutto</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
