@@ -41,3 +41,11 @@ scatola regalo che si apre scorrendo · cassetti che scivolano.
 
 ## Qualità verificata
 37 rotte, desktop e mobile: 0 errori JS, 0 scroll orizzontale, 1 solo H1 per pagina, 0 violazioni axe WCAG 2 A/AA. Home: CLS 0, JS iniziale ~17 KB gzip, scena 3D caricata dopo (~170 KB gzip).
+
+## Assistente AI «Chiedi alla Testa»
+- Sito vero: Cloudflare Worker `assistente-la-testa` (Workers AI, modello Llama 4 Scout, piano gratuito ~120 consigli/giorno).
+  URL: https://assistente-la-testa.gully-lumo.workers.dev — il prompt e il catalogo stanno nel Worker (`sito/js/prompt.js` impacchettato).
+- Siti ammessi: `*.la-testa-altrove.pages.dev` + variabile ORIGINI (dominio definitivo). Limite: 10 domande/minuto per IP.
+- Ripubblicare dopo aver cambiato prodotti o prompt (il token NON va mai nei file):
+  `cd tools && CF_TOKEN=... CF_ACC=... ORIGINI=https://www.dominio.it NODE_USE_ENV_PROXY=1 node deploy-assistente.mjs`
+- Anteprima su claude.ai: stesso prompt, risponde Claude (capacità `sample`).
