@@ -213,6 +213,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleBag(false);
 if (!store.get('lta-consenso', null)) $('#cookie').hidden = false;
 
 bagEl.inert = true; renderBag(); initSuono();
+addEventListener('suono-bloccato', (e) => toast(`Il browser tiene l'audio in pausa (${e.detail}). Tocca di nuovo il pulsante del suono.`));
 
 /* ---------- cassa dimostrativa (solo anteprima) ---------- */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

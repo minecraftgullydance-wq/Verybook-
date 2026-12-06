@@ -5,8 +5,23 @@ const KEY = 'lta-suono';
 const leggi = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const scrivi = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch {} };
 
+/* WAV muto in loop: su iPhone fa trattare il suono come "media", così si sente anche col tasto silenzioso */
+let muto = null;
+function wavMuto() {
+  const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function sblocca() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  try { if (!muto) { muto = new Audio(wavMuto()); muto.loop = true; muto.setAttribute('playsinline', ''); } muto.play().catch(() => {}); } catch {}
+  try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch {}
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
 function avvia() {
-  if (ac) return ac.state === 'suspended' ? ac.resume() : null;
+  if (ac) return sblocca();
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   ac = new AC();
   master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
@@ -15,6 +30,7 @@ function avvia() {
   musBus = ac.createGain(); musBus.gain.value = 0.55; sfxBus = ac.createGain(); sfxBus.gain.value = 0.8;
   musBus.connect(master); sfxBus.connect(master);
   musBus.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(master);
+  sblocca();
 }
 
 /* una nota: oscillatore + inviluppo */
@@ -41,12 +57,12 @@ const BPM = 84, SEDIC = 60 / BPM / 2;
 let mel = 4;
 function suonaPasso(t) {
   const acc = ACCORDI[Math.floor(passo / 16) % 4], p = passo % 16;
-  if (p === 0) acc.forEach((m, i) => nota(hz(m), t + i * 0.02, SEDIC * 15, { tipo: 'triangle', vol: 0.035, bus: musBus, a: 0.6 }));
+  if (p === 0) acc.forEach((m, i) => nota(hz(m), t + i * 0.02, SEDIC * 15, { tipo: 'triangle', vol: 0.05, bus: musBus, a: 0.6 }));
   if (p === 0 || p === 8) nota(hz(acc[0] - 12), t, SEDIC * 7, { tipo: 'sine', vol: 0.09, bus: musBus, a: 0.02 });
   const suona = [0, 3, 6, 8, 10, 13, 14].includes(p) ? 0.85 : 0.15;
   if (Math.random() < suona) {
     mel = Math.max(0, Math.min(SCALA.length - 1, mel + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
-    nota(hz(SCALA[mel]), t, 0.9, { tipo: 'sine', vol: 0.06, bus: musBus, a: 0.004 });
+    nota(hz(SCALA[mel]), t, 0.9, { tipo: 'sine', vol: 0.1, bus: musBus, a: 0.004 });
     nota(hz(SCALA[mel] + 12), t, 0.4, { tipo: 'sine', vol: 0.012, bus: musBus, a: 0.004 });
   }
   passo++;
@@ -60,7 +76,7 @@ function musica(on) {
   if (!ac) return;
   const t = ac.currentTime;
   master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-  if (on) { prossimo = t + 0.1; timer = setInterval(pianifica, 90); master.gain.exponentialRampToValueAtTime(0.7, t + 1.5); }
+  if (on) { prossimo = t + 0.1; timer = setInterval(pianifica, 90); master.gain.exponentialRampToValueAtTime(1, t + 1.2); }
   else master.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
 }
 
@@ -79,6 +95,7 @@ const EFFETTI = {
 };
 export function sfx(nome) {
   if (!attivo || !ac || !EFFETTI[nome]) return;
+  if (ac.state !== 'running') sblocca();
   try { EFFETTI[nome](ac.currentTime + 0.01); } catch {}
 }
 export const suonoAttivo = () => attivo;
@@ -92,13 +109,15 @@ function aggiornaBtn() {
 }
 export function toggleSuono(forza) {
   attivo = forza ?? !attivo; scrivi(attivo);
-  if (attivo) { avvia(); musica(true); setTimeout(() => sfx('magia'), 200); } else musica(false);
+  if (attivo) { avvia(); musica(true); setTimeout(() => sfx('magia'), 200);
+    setTimeout(() => { if (attivo && (!ac || ac.state !== 'running')) dispatchEvent(new CustomEvent('suono-bloccato', { detail: ac ? ac.state : 'assente' })); }, 900); } else { musica(false); try { muto?.pause(); } catch {} }
   aggiornaBtn();
 }
 
 /* chi l'aveva acceso ritrova il suono al primo gesto (i browser non lo permettono prima) */
 export function initSuono() {
   aggiornaBtn();
+  addEventListener('pointerdown', () => { if (attivo && ac && ac.state !== 'running') sblocca(); }, true);
   document.addEventListener('visibilitychange', () => { if (ac && attivo) document.hidden ? ac.suspend() : ac.resume(); });
   if (!leggi()) return;
   const primo = (e) => { if (e.target.closest?.('[data-suono]')) return; removeEventListener('pointerdown', primo, true); removeEventListener('keydown', primo, true); if (!attivo) toggleSuono(true); };
