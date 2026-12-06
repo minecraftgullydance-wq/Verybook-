@@ -1,0 +1,3 @@
+{ "name": "lta-tools", "private": true, "type": "module",
+  "scripts": { "modelli": "node stl-to-glb.mjs" },
+  "dependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "@gltf-transform/functions": "^4", "meshoptimizer": "^0.22" } }

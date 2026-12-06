@@ -1,8 +1,11 @@
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/addons/libs/meshopt_decoder.module.js';
 
 // La Testa: busto in "gesso" procedurale + oggetti-pensiero in orbita (trascinabili, cliccabili).
 export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: true, powerPreference: 'low-power' });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.25 : 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -53,6 +56,34 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
   });
 
   let baseZ = 12, offX = 0, offY = -0.9, orbitCx = 0;
+
+  // ---- Modelli reali (GLB ottimizzati da STL Meshy). Se il caricamento fallisce restano le forme procedurali. ----
+  const CUT = 0.86, H = 3.6;                 // taglio della testa (frazione dell'altezza) e altezza busto in unità scena
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  let calotta = null;
+  const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
+  const load = (n) => gl.loadAsync(`modelli/${n}.glb`).then((g) => g.scene);
+  (async () => {
+    try {
+      const [busto, dome] = await Promise.all([load('busto'), load('calotta')]);
+      bust.clear(); bust.scale.setScalar(1);
+      busto.scale.setScalar(H); busto.position.y = 0;
+      const meshes = []; busto.traverse((o) => { if (o.isMesh) meshes.push(o); });
+      for (const o of meshes) {
+        o.material.clippingPlanes = [cutPlane];
+        o.add(new THREE.Mesh(o.geometry, new THREE.MeshStandardMaterial({ color: 0x2a1015, roughness: 1, side: THREE.BackSide, clippingPlanes: [cutPlane] }))); }
+      bust.add(busto);
+      dome.traverse((o) => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
+      dome.scale.setScalar(H * 0.41); calotta = dome; bust.add(dome);
+      bust.userData.model = true; layout(canvas.clientWidth);
+    } catch (e) { console.warn('Modelli 3D non caricati, uso forme semplici', e); }
+    const sub = { fumi: ['candela', 0.9], pelle: ['barattolo', 0.85], carta: ['lettera', 1.25] };
+    for (const o of objs) { const s = sub[o.userData.id]; if (!s) continue;
+      try { const m = await load(s[0]); const bb = new THREE.Box3().setFromObject(m); m.scale.multiplyScalar(s[1]); m.position.y = -(bb.max.y - bb.min.y) * s[1] / 2;
+        o.clear(); o.add(m); o.traverse((c) => { c.userData.root = o; }); } catch (e) { console.warn(e); } }
+  })();
+
+  let baseZ2;
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), plane = new THREE.Plane(), hit = new THREE.Vector3();
   let target = { x: 0, y: 0 }, drag = null, down = null, hover = null, idle = 0, distractUntil = 0, progress = 0, visible = true, raf = 0;
   const pos = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
@@ -79,7 +110,7 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
 
   const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     layout(w); };
-  function layout(w){ const wide = w >= 900, narrow = w < 640; baseZ = wide ? 12.5 : narrow ? 17 : 14; offX = wide ? 3.2 : 0; offY = narrow ? 0.9 : -0.9; bust.position.set(offX, offY, 0); orbitCx = offX; }
+  function layout(w){ const wide = w >= 900, narrow = w < 640; baseZ = wide ? 12.5 : narrow ? 17 : 14; offX = wide ? 3.2 : 0; offY = narrow ? 0.9 : -0.9; bust.position.set(offX, offY + (bust.userData.model ? (narrow ? -0.7 : -1.6) : 0), 0); bust.scale.setScalar(bust.userData.model ? (narrow ? .72 : 1) : 1); orbitCx = offX; }
   new ResizeObserver(resize).observe(canvas); resize();
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }, { threshold: 0 }).observe(canvas);
 
@@ -91,6 +122,9 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
     const ty = distracted ? -.9 : target.x * .5, tx = distracted ? .12 : -target.y * .18;
     bust.rotation.y += (ty - bust.rotation.y) * 3 * dt; bust.rotation.x += (tx - bust.rotation.x) * 3 * dt;
     cap.position.y = 1.35 + Math.sin(t * 1.3) * .05;
+    if (calotta) { bust.updateMatrixWorld(); const lift = (distracted ? .55 : .3) + Math.sin(t * 1.3) * .03;
+      calotta.position.set(H * 0.005, H * (CUT + lift * .5), H * 0.036); calotta.rotation.set(0, 0, -.35 - Math.sin(t * .9) * .05);
+      cutPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, -1, 0).transformDirection(bust.matrixWorld), new THREE.Vector3(0, H * CUT, 0).applyMatrix4(bust.matrixWorld)); }
     const zoom = progress; camera.position.z = baseZ - zoom * 5; camera.position.y = .4 + zoom * 1.2;
     for (const o of objs) {
       const u = o.userData, a = t * u.speed + u.phase;
