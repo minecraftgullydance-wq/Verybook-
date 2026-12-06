@@ -76,7 +76,7 @@ export function initHead(canvas, items, { onPick, onDistracted, lowPower }) {
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   let calotta = null;
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
-  const load = (n) => gl.loadAsync(`/modelli/${n}.glb`).then((g) => g.scene);
+  const load = (n) => gl.loadAsync(new URL(`../modelli/${n}.${document.documentElement.hasAttribute('data-anteprima') ? 'json' : 'glb'}`, import.meta.url).href).then((g) => g.scene);
   (async () => {
     try {
       const [busto, dome] = await Promise.all([load('busto'), load('calotta')]);

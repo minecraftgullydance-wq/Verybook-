@@ -9,8 +9,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- intro: la testa che si apre ---------- */
 export function intro() {
-  if (reduced || sessionStorage.getItem('lta-intro')) return Promise.resolve();
-  sessionStorage.setItem('lta-intro', '1');
+  try { if (reduced || sessionStorage.getItem('lta-intro')) return Promise.resolve(); sessionStorage.setItem('lta-intro', '1'); } catch { if (reduced) return Promise.resolve(); }
   const el = document.createElement('div'); el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="intro-cap"></div><p class="intro-txt"><span data-scr="La testa"></span><em data-scr="altrove"></em></p><p class="intro-sub mono">Un momento. Stiamo pensando ad altro.</p>';
   document.body.append(el);

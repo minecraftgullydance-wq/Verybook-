@@ -24,3 +24,21 @@ rmSync(`${OUT}/js`, { recursive: true }); rmSync(`${OUT}/vendor`, { recursive: t
 await build({ entryPoints: [`${SRC}/js/app.js`], bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${OUT}/js`, alias: { three: `${SRC}/vendor/three.module.js` }, legalComments: 'linked' });
 await build({ entryPoints: [`${SRC}/css/style.css`], minify: true, outfile: `${OUT}/css/style.css`, allowOverwrite: true });
 console.log(`dist/: ${ROTTE.length} pagine + 404, sitemap, robots (SITE_URL=${SITE})`);
+
+// Anteprima per claude.ai: stessi file della build, percorsi relativi, navigazione interna senza cambiare URL.
+const PRE = '../anteprima';
+rmSync(PRE, { recursive: true, force: true }); mkdirSync(PRE);
+for (const d of ['js', 'css', 'fonts', 'modelli']) cpSync(`${OUT}/${d}`, `${PRE}/${d}`, { recursive: true });
+cpSync(`${OUT}/favicon.svg`, `${PRE}/favicon.svg`);
+for (const f of (await import('node:fs')).readdirSync(`${PRE}/js`)) if (f.endsWith('.txt')) rmSync(`${PRE}/js/${f}`);
+writeFileSync(`${PRE}/index.html`, page('/', render('/')).replace('<html lang="it">', '<html lang="it" data-anteprima>')
+  .replace(/(href|src)="\/(css|js|fonts|favicon)/g, '$1="$2').replace('<!--SEO-->', ''));
+// claude.ai non serve .glb: converto in glTF JSON con dati incorporati (.json).
+{ const { NodeIO } = await import('@gltf-transform/core'); const { EXTMeshoptCompression, KHRMeshQuantization } = await import('@gltf-transform/extensions'); const { MeshoptDecoder, MeshoptEncoder } = await import('meshoptimizer');
+  await MeshoptDecoder.ready; await MeshoptEncoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+  for (const f of (await import('node:fs')).readdirSync(`${PRE}/modelli`)) { if (!f.endsWith('.glb')) continue;
+    const doc = await io.read(`${PRE}/modelli/${f}`); const { json, resources } = await io.writeJSON(doc);
+    for (const b of json.buffers || []) if (b.uri && resources[b.uri]) b.uri = 'data:application/octet-stream;base64,' + Buffer.from(resources[b.uri]).toString('base64');
+    writeFileSync(`${PRE}/modelli/${f.replace('.glb', '.json')}`, JSON.stringify(json)); rmSync(`${PRE}/modelli/${f}`); } }
+console.log('anteprima/: pronta');

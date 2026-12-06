@@ -4,7 +4,10 @@ import { reduced, intro, reveal, cursor, magnetsAndTilt, marquee, flyToBag, slot
 import { checkoutAttivo, creaCheckout } from './shop.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+// Anteprima (claude.ai): niente cambi di URL, si naviga solo dentro la pagina.
+const ANTEPRIMA = document.documentElement.hasAttribute('data-anteprima');
+let corrente = ANTEPRIMA ? '/' : location.pathname;
 let bag = store.get('lta-bag', []).filter((i) => i.box || prod(i.id)); ctx.favs = store.get('lta-favs', []);
 let head = null, cleanup = [], giftState = { step: 0, ans: [] }, box = [];
 const main = $('#main');
@@ -24,8 +27,9 @@ function paint(path, first) {
 }
 function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push = true } = {}) {
   const u = new URL(url, location.origin);
-  if (u.pathname === location.pathname && push) { if (u.hash) $(u.hash)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
-  if (push) history.pushState({}, '', u.pathname + u.search);
+  if (u.pathname === corrente && push) { if (u.hash) $(u.hash)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
+  corrente = u.pathname;
+  if (push && !ANTEPRIMA) history.pushState({}, '', u.pathname + u.search);
   toggleBag(false);
   const swap = () => paint(u.pathname);
   if (!document.startViewTransition || reduced) return swap();
@@ -36,7 +40,7 @@ function go(url, { x = innerWidth / 2, y = innerHeight / 2, morph = null, push =
   const t = document.startViewTransition(swap);
   t.finished.finally(() => { delete de.dataset.vt; });
 }
-addEventListener('popstate', () => go(location.pathname, { push: false }));
+addEventListener('popstate', () => { if (!ANTEPRIMA) go(location.pathname, { push: false }); });
 
 /* ---------- home ---------- */
 async function initHome() {
@@ -80,7 +84,7 @@ function initShop() {
   const upd = () => { const l = $('#lista'); const swap = () => { l.innerHTML = lista(filtra(st)); reveal(l); };
     document.startViewTransition && !reduced ? (document.documentElement.dataset.vt = 'lista', document.startViewTransition(swap).finished.finally(() => delete document.documentElement.dataset.vt)) : swap(); };
   f.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { st.c = b.dataset.c; f.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); upd();
-    if (!st.tag) history.replaceState({}, '', st.c ? `/cassetti/${st.c}` : '/cassetti'); }));
+    if (!st.tag && !ANTEPRIMA) history.replaceState({}, '', st.c ? `/cassetti/${st.c}` : '/cassetti'); }));
   let t; $('#cerca').addEventListener('input', (e) => { st.q = e.target.value.trim().toLowerCase(); clearTimeout(t); t = setTimeout(upd, 160); });
   $('#ord').addEventListener('change', (e) => { st.o = e.target.value; upd(); });
   $('#solo').addEventListener('change', (e) => { st.solo = e.target.checked; upd(); });
@@ -165,6 +169,6 @@ if (!store.get('lta-consenso', null)) $('#cookie').hidden = false;
 
 bagEl.inert = true; renderBag();
 cursor(); magnetsAndTilt();
-const first = location.pathname;
+const first = corrente;
 if (first === '/') { main.innerHTML = ''; await intro(); }
 paint(first, true);
