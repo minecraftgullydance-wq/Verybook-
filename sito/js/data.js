@@ -64,8 +64,8 @@ export const INFO = {
   spedizioni:{ titolo:'Spedizioni', testo:['Tempi e costi di spedizione: [DA COMPLETARE].','Soglia di spedizione gratuita usata nel prototipo: 50 € (da confermare).','Corriere e tracciamento: [DA COMPLETARE].'] },
   resi:{ titolo:'Resi e rimborsi', testo:['Diritto di recesso: 14 giorni dalla consegna per legge (Codice del Consumo, art. 52).','Modalità di reso e costi: [DA COMPLETARE].'] },
   pagamenti:{ titolo:'Pagamenti', testo:['I pagamenti saranno gestiti dal checkout sicuro del provider e-commerce (proposto: Shopify). Nessun dato di carta passa dal sito.','Metodi accettati: [DA COMPLETARE dopo l\'attivazione].'] },
-  privacy:{ titolo:'Privacy', testo:['Titolare del trattamento: [DA COMPLETARE: ragione sociale, indirizzo, P.IVA, email].','Il testo completo va redatto o verificato da un consulente.'] },
+  privacy:{ titolo:'Privacy', testo:['Titolare del trattamento: Alessandra Monari [DA COMPLETARE: forma dell\'attività, indirizzo, P.IVA, email].','Il testo completo va redatto o verificato da un consulente.'] },
   cookie:{ titolo:'Cookie', testo:['Il sito usa solo cookie tecnici di default. Statistiche e marketing si attivano solo col tuo consenso (banner).','Elenco cookie e fornitori: [DA COMPLETARE all\'attivazione degli strumenti].'] },
-  condizioni:{ titolo:'Condizioni di vendita', testo:['Venditore: [DA COMPLETARE].','Testo completo delle condizioni: [DA COMPLETARE con consulente].'] },
+  condizioni:{ titolo:'Condizioni di vendita', testo:['Venditore: Alessandra Monari [DA COMPLETARE: forma dell\'attività, sede, P.IVA].','Testo completo delle condizioni: [DA COMPLETARE con consulente].'] },
   contatti:{ titolo:'Contatti', testo:['Email, telefono, indirizzo e orari: [DA COMPLETARE].'] },
 };

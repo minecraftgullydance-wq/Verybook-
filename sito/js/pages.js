@@ -201,7 +201,8 @@ function chiSiamo() {
       <li data-in><b>Scegliamo tutto uno per uno.</b> Ogni oggetto ha un cartellino che spiega perché è qui. Se non sappiamo scriverlo, non entra.</li>
       <li data-in><b>Le cose belle possono essere strane.</b> E ironiche. E inaspettate. Per fortuna.</li>
     </ol>
-    <p class="fascia">Storia, persone e luogo del negozio: [DA COMPLETARE con i fondatori — non li inventiamo].</p>
+    <p class="firma" data-in>La Testa Altrove è un progetto di <b>Alessandra Monari</b>.</p>
+    <p class="fascia">Storia e luogo del negozio: [DA COMPLETARE con Alessandra — non li inventiamo].</p>
   </div></section>` };
 }
 function diario() {

@@ -275,3 +275,4 @@ html[data-vt=fade]::view-transition-new(root),html[data-vt=lista]::view-transiti
 .tenda path{fill:none;stroke:var(--senape);stroke-width:3;stroke-dasharray:1200;stroke-dashoffset:1200;animation:tenda-f .9s .1s cubic-bezier(.6,0,.2,1) forwards;vector-effect:non-scaling-stroke}
 @keyframes tenda-f{to{stroke-dashoffset:0}}
 @media(max-width:899px){.hero-scroll{height:220vh}}
+.firma{font:italic 1.3rem var(--serif);margin-top:2rem}
